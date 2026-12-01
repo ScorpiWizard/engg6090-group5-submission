@@ -1,0 +1,156 @@
+{
+ "rows": [
+  [
+   "PASS",
+   "ESP32 link",
+   "up, fw 0.2.0, rx 1140 frames, bad 853",
+   ""
+  ],
+  [
+   "PASS",
+   "protocol",
+   "versions match",
+   ""
+  ],
+  [
+   "PASS",
+   "features",
+   "0x5ff link drive encoders i2c tof colour arm status_led imu motion",
+   ""
+  ],
+  [
+   "PASS",
+   "telemetry",
+   "20 Hz",
+   ""
+  ],
+  [
+   "PASS",
+   "robot.toml",
+   "235 keys from /opt/g5/config/robot.toml",
+   ""
+  ],
+  [
+   "WARN",
+   "ToF range_trusted",
+   "0 (film on / not calibrated): wall, front-wall, object legs refused; ToF stops off",
+   "Film off, then: just calib tof (sets it to 1)"
+  ],
+  [
+   "PASS",
+   "params acked",
+   "every robot.toml value acked by the ESP32",
+   ""
+  ],
+  [
+   "SKIP",
+   "params pushed",
+   "no telemetry / bit unknown",
+   ""
+  ],
+  [
+   "PASS",
+   "BMI270 IMU",
+   "bus0 0x68",
+   ""
+  ],
+  [
+   "PASS",
+   "PCA9546 ToF mux",
+   "bus0 0x70",
+   ""
+  ],
+  [
+   "PASS",
+   "ToF on mux ch0",
+   "bus0 mux0 0x29",
+   ""
+  ],
+  [
+   "PASS",
+   "ToF on mux ch3",
+   "bus0 mux3 0x29",
+   ""
+  ],
+  [
+   "PASS",
+   "ToF on mux ch1",
+   "bus0 mux1 0x29",
+   ""
+  ],
+  [
+   "PASS",
+   "PCA9685 servo board",
+   "bus0 0x40",
+   ""
+  ],
+  [
+   "PASS",
+   "ToF left",
+   "17 mm raw, 97% valid",
+   ""
+  ],
+  [
+   "PASS",
+   "ToF front",
+   "300 mm raw, 100% valid",
+   ""
+  ],
+  [
+   "PASS",
+   "ToF right",
+   "205 mm raw, 100% valid",
+   ""
+  ],
+  [
+   "PASS",
+   "colour sensor",
+   "R 59 G 44 B 27 C 130, none 1.00",
+   ""
+  ],
+  [
+   "PASS",
+   "IMU rate",
+   "20 Hz",
+   ""
+  ],
+  [
+   "PASS",
+   "gyro still",
+   "-0.01 dps, noise 0.06",
+   ""
+  ],
+  [
+   "SKIP",
+   "encoders+motors",
+   "skipped",
+   "Wheels off the ground, then: just check --wheels-up"
+  ],
+  [
+   "SKIP",
+   "battery",
+   "not measured by the ESP32",
+   "Meter it: 3S LiPo >= 11.1 V"
+  ],
+  [
+   "WARN",
+   "Pi power",
+   "under-voltage since boot (0x50000)",
+   "Watch it: just pi-power --watch 30"
+  ],
+  [
+   "FAIL",
+   "camera",
+   "no snapshot (HTTP Error 503: Service Unavailable)",
+   "Ribbon cable seated? just pi-vision on, then retry"
+  ],
+  [
+   "PASS",
+   "bottle detector",
+   "http://<detector-host> ok in 49 ms",
+   ""
+  ]
+ ],
+ "fail": 1,
+ "warn": 2
+}

@@ -1,0 +1,54 @@
+net,class,pin_count,pins (refdes.pin(name)),wires,"other links (perfboard copper, module-internal)"
++12V_BATT,power,2,BT1.+(BAT+); F1.1(IN),W1,
++12V_FUSED,power,2,F1.2(OUT); SW1.1(T1),W2,
++12V_SW,power,11,A1.B5(12V_IN+); A1.E3(pad); A1.G3(pad); A1.J2(pad); A2.VB+; A3.IN+; C1.1(+); C2.1; J1.1(12V+); SW1.2(T2); U2.1(VIN),W3; W4; W5,perfboard.json components CIN_BULK | perfboard.json components CIN_HF | perfboard.json components J_12V | perfboard.json components REG | perfboard.json rails 12V
++3V3,power,26,A1.Q9(pad); A1.S9(pad); A1.T9(QT_3V3); A1.U9(pad); A1.W9(pad); A1.X9(3V3_IN); A10.qt:2(3V3); A11.1(VIN); A4.5(VCC); A5.qt_1:2(3V3); A5.qt_2:2(3V3); A5.qt_3:2(3V3); A5.qt_4:2(3V3); A6.qt_ch0:2(3V3); A6.qt_ch1:2(3V3); A6.qt_ch2:2(3V3); A6.qt_ch3:2(3V3); A6.qt_in:2(3V3); A7.qt_1:2(3V3); A8.qt_1:2(3V3); A9.qt_1:2(3V3); R1.1; R2.1; R3.1; R4.1; U1.L1(3V3),W24; W25; W26; W27; W28; W29; W34; W35; W36,A5 internal: all 5 Qwiic ports bused (Adafruit 5625) | A6 internal: power/GND common to the upstream and all channel ports (PCA9546) | perfboard.json components RPU_LA | perfboard.json components RPU_LB | perfboard.json components RPU_RA | perfboard.json components RPU_RB | perfboard.json rails 3V3
++3V3_PI,power,2,A12.15(csi_15); A13.15(csi_15),W31,
++5V,power,10,A1.L2(pad); A1.O3(pad); A1.Q3(ENC_L_5V); A1.U3(ENC_R_5V); A1.X3(5V_OUT); C3.1(+); M1.3(VCC); M2.3(VCC); U1.L20(5V); U2.3(VOUT),W12; W15; W16,perfboard.json components COUT | perfboard.json components REG | perfboard.json rails 5V
++5V_PB,power,2,A12.A4(VBUS); BT2.1(VBUS),W30,
++V_SERVO,power,14,A3.OUT+; A4.CH0_V+; A4.CH1_V+; A4.CH2_V+; A4.CH3_V+; A4.CH4_V+; A4.CH5_V+; A4.TERM_V+; M3.V+; M4.V+; M5.V+; M6.V+; M7.V+; M8.V+,W17; W18; W19; W20; W21; W22; W23,A4 internal: terminal V+ feeds the servo V+ rail
+GND,power,65,A1.B3(12V_IN-); A1.E1(pad); A1.G1(pad); A1.K2(pad); A1.O1(pad); A1.Q1(ENC_L_GND); A1.T1(QT_GND); A1.U1(ENC_R_GND); A1.V1(GND_MDD); A1.X1(GND_OUT); A10.qt:1(GND); A11.2(GND); A12.1(csi_1); A12.10(csi_10); A12.4(GND); A12.4(csi_4); A12.7(csi_7); A12.A1(GND); A13.1(csi_1); A13.10(csi_10); A13.4(csi_4); A13.7(csi_7); A2.4(GND); A2.VB-; A3.IN-; A3.OUT-; A4.1(GND); A4.CH0_GND; A4.CH1_GND; A4.CH2_GND; A4.CH3_GND; A4.CH4_GND; A4.CH5_GND; A4.TERM_GND; A5.qt_1:1(GND); A5.qt_2:1(GND); A5.qt_3:1(GND); A5.qt_4:1(GND); A6.qt_ch0:1(GND); A6.qt_ch1:1(GND); A6.qt_ch2:1(GND); A6.qt_ch3:1(GND); A6.qt_in:1(GND); A7.qt_1:1(GND); A8.qt_1:1(GND); A9.qt_1:1(GND); BT1.-(BAT-); BT2.4(GND); C1.2(-); C2.2; C3.2(-); J1.2(GND); M1.4(GND); M2.4(GND); M3.GND; M4.GND; M5.GND; M6.GND; M7.GND; M8.GND; SP1.GND_pass; SP2.GND_pass; U1.A1(GND); U1.R20(GND); U2.2(GND),W1; W2; W3; W4; W5; W12; W15; W16; W17; W18; W19; W20; W21; W22; W23; W24; W25; W26; W27; W28; W29; W30; W31; W33; W34; W35; W40,"A12 internal: Pi GND plane | A2 internal: power GND = signal GND (MDD3A) | A3 internal: IN- = OUT- (non-isolated buck, ASSUMED, TBD) | A4 internal: common GND | A5 internal: all 5 Qwiic ports bused (Adafruit 5625) | A6 internal: power/GND common to the upstream and all channel ports (PCA9546) | U1 internal: USB-C GND = board GND (Freenove) | perfboard.json components CIN_BULK | perfboard.json components CIN_HF | perfboard.json components COUT | perfboard.json components J_12V | perfboard.json components REG | perfboard.json rails GND"
++5V_USB_PI,signal,2,A12.1(VBUS); U1.A4(VBUS),W40,
+CSI_CK_N,signal,2,A12.8(csi_8); A13.8(csi_8),W31,
+CSI_CK_P,signal,2,A12.9(csi_9); A13.9(csi_9),W31,
+CSI_D0_N,signal,2,A12.2(csi_2); A13.2(csi_2),W31,
+CSI_D0_P,signal,2,A12.3(csi_3); A13.3(csi_3),W31,
+CSI_D1_N,signal,2,A12.5(csi_5); A13.5(csi_5),W31,
+CSI_D1_P,signal,2,A12.6(csi_6); A13.6(csi_6),W31,
+CSI_IO0,signal,2,A12.11(csi_11); A13.11(csi_11),W31,
+CSI_IO1,signal,2,A12.12(csi_12); A13.12(csi_12),W31,
+CSI_SCL,signal,2,A12.13(csi_13); A13.13(csi_13),W31,
+CSI_SDA,signal,2,A12.14(csi_14); A13.14(csi_14),W31,
+ENC_L_A,signal,6,A1.Q13(pad); A1.Q14(ENC_L_A); A1.Q15(ENC_L_A_OUT); M1.5(A); R1.2; U1.L9(GPIO17),W15; W38,perfboard.json components RPU_LA | perfboard.json rails ENC_LA
+ENC_L_B,signal,6,A1.S13(pad); A1.S14(ENC_L_B); A1.S15(ENC_L_B_OUT); M1.6(B); R2.2; U1.L10(GPIO18),W15; W38,perfboard.json components RPU_LB | perfboard.json rails ENC_LB
+ENC_R_A,signal,6,A1.U13(pad); A1.U14(ENC_R_A); A1.U15(ENC_R_A_OUT); M2.5(A); R3.2; U1.L7(GPIO15),W16; W39,perfboard.json components RPU_RA | perfboard.json rails ENC_RA
+ENC_R_B,signal,6,A1.W13(pad); A1.W14(ENC_R_B); A1.W15(ENC_R_B_OUT); M2.6(B); R4.2; U1.L8(GPIO16),W16; W39,perfboard.json components RPU_RB | perfboard.json rails ENC_RB
+I2C0_SCL,signal,10,A1.T7(QT_SCL); A1.X7(SCL_IN); A10.qt:4(SCL); A4.3(SCL); A5.qt_1:4(SCL); A5.qt_2:4(SCL); A5.qt_3:4(SCL); A5.qt_4:4(SCL); A6.qt_in:4(SCL); U1.L11(GPIO8),W24; W25; W26; W34; W37,A5 internal: all 5 Qwiic ports bused (Adafruit 5625) | perfboard.json rails SCL
+I2C0_SDA,signal,10,A1.T5(QT_SDA); A1.X5(SDA_IN); A10.qt:3(SDA); A4.4(SDA); A5.qt_1:3(SDA); A5.qt_2:3(SDA); A5.qt_3:3(SDA); A5.qt_4:3(SDA); A6.qt_in:3(SDA); U1.L13(GPIO46),W24; W25; W26; W34; W37,A5 internal: all 5 Qwiic ports bused (Adafruit 5625) | perfboard.json rails SDA
+MDD_M1A,signal,2,A2.1(M1A); U1.L16(GPIO11),W33,
+MDD_M1B,signal,2,A2.2(M1B); U1.L17(GPIO12),W33,
+MDD_M2A,signal,2,A2.5(M2A); U1.L18(GPIO13),W33,
+MDD_M2B,signal,2,A2.6(M2B); U1.L19(GPIO14),W33,
+MOT_L_A,signal,2,A2.MOTOR2_A; M1.2(M+),W13,
+MOT_L_B,signal,2,A2.MOTOR2_B; M1.1(M-),W13,
+MOT_R_A,signal,2,A2.MOTOR1_A; M2.2(M+),W14,
+MOT_R_B,signal,2,A2.MOTOR1_B; M2.1(M-),W14,
+MUX0_SCL,signal,2,A6.qt_ch0:4(SCL); A9.qt_1:4(SCL),W28,
+MUX0_SDA,signal,2,A6.qt_ch0:3(SDA); A9.qt_1:3(SDA),W28,
+MUX1_SCL,signal,2,A6.qt_ch1:4(SCL); A7.qt_1:4(SCL),W29,
+MUX1_SDA,signal,2,A6.qt_ch1:3(SDA); A7.qt_1:3(SDA),W29,
+MUX2_SCL,signal,2,A11.5(SCL); A6.qt_ch2:4(SCL),W35,
+MUX2_SDA,signal,2,A11.4(SDA); A6.qt_ch2:3(SDA),W35,
+MUX3_SCL,signal,2,A6.qt_ch3:4(SCL); A8.qt_1:4(SCL),W27,
+MUX3_SDA,signal,2,A6.qt_ch3:3(SDA); A8.qt_1:3(SDA),W27,
+PCA_OE,signal,2,A4.2(OE); U1.R7(GPIO40),W34,
+SERVO1_PWM,signal,2,A4.CH0; M3.SIG,W18,
+SERVO2_PWM,signal,2,A4.CH1; M4.SIG,W19,
+SERVO3_PWM,signal,2,A4.CH2; M5.SIG,W20,
+SERVO4_PWM,signal,2,A4.CH3; M6.SIG,W21,
+SERVO5_PWM,signal,2,A4.CH4; M7.SIG,W22,
+SERVO6_PWM,signal,2,A4.CH5; M8.SIG,W23,
+USB_ESP_DM,signal,2,A12.2(D-); U1.A7(D-),W40,
+USB_ESP_DP,signal,2,A12.3(D+); U1.A6(D+),W40,
+USB_PB_DM,signal,2,A12.A7(D-); BT2.2(D-),W30,
+USB_PB_DP,signal,2,A12.A6(D+); BT2.3(D+),W30,

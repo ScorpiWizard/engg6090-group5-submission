@@ -1,0 +1,26 @@
+# Xtensa compile check for g5-motion (the esp LLVM backend has crashed on some f32 patterns that host
+# builds accept). Not part of the firmware. Run: just motion-xtensa
+[package]
+name = "xtcheck"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["staticlib"]
+path = "lib.rs"
+
+[dependencies]
+g5-motion = { path = ".." }
+g5-protocol = { path = "../../protocol" }
+
+[profile.release]
+lto = 'fat'
+opt-level = "s"
+debug = 2
+codegen-units = 1
+panic = "abort"
+
+[profile.dev]
+panic = "abort"
+opt-level = "s"

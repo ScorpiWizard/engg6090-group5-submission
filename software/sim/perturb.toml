@@ -1,0 +1,25 @@
+# Monte Carlo ranges for `g5-sim batch` (uniform [lo, hi] per run). The brain keeps believing
+# config/robot.toml; these change only the TRUE robot in the simulator.
+# Ranges from the sim brief (team, 2026-11-24) + a few est extras.
+
+[ranges]
+wheel_d_rel       = [-0.03, 0.03]   # each wheel independently, +-3 %
+track_rel         = [-0.05, 0.05]   # +-5 % (CAD says 242..264 mm: that is -8 %, see cad-track.toml)
+tof_offset_mm     = [-10.0, 10.0]   # each ToF, +-10 mm
+tof_yaw_deg       = [-5.0, 5.0]     # each ToF mount yaw, +-5 deg
+tof_pos_mm        = [-5.0, 5.0]     # each ToF x and y, +-5 mm (est)
+imu_mount_yaw_deg = [-5.0, 5.0]     # rotates accel x/y only; no effect on the z rate
+imu_tilt_deg      = [-2.0, 2.0]     # IMU roll and pitch each (est): scales z rate by cos, tilts gravity in accel_mg
+gyro_bias_dps     = [-1.0, 1.0]     # residual bias after calibration, +-1 dps
+gyro_scale_rel    = [-0.01, 0.01]   # est
+cam_yaw_err_deg   = [-1.0, 1.0]     # camera yaw error after the robot-day P12 calibration (target <= 1 deg, audit H4)
+light_red_s       = [0.0, 20.0]     # red for this long once the robot reaches in5
+kv_rel            = [-0.15, 0.15]   # motor speed constant per wheel (est)
+ks                = [0.08, 0.18]    # static duty per wheel (est)
+start_xy_mm       = [-20.0, 20.0]   # placement in the start square (est)
+start_heading_deg = [-3.0, 3.0]     # placement yaw (est)
+
+# Fixed overrides of the true robot (any Truth field, see sim/src/world.rs)
+[truth]
+tof_dropout = 0.02
+cam_miss = 0.2

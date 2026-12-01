@@ -1,0 +1,18 @@
+# g5-robot (ENGG*6090 Group 5 robot Pi). Paste into ~/.ssh/config.
+# Main path: Tailscale MagicDNS name. Fallback: mDNS on hotspot / Ethernet / same LAN.
+# After a reflash the host key changes: ssh-keygen -R g5-robot; ssh-keygen -R g5-robot.local
+Host g5-robot
+    HostName g5-robot
+    User robot
+    IdentityFile ~/.ssh/id_ed25519
+    IdentitiesOnly yes
+    ServerAliveInterval 30
+    StrictHostKeyChecking accept-new
+
+Host g5-robot-local
+    HostName g5-robot.local
+    User robot
+    IdentityFile ~/.ssh/id_ed25519
+    IdentitiesOnly yes
+    ServerAliveInterval 30
+    StrictHostKeyChecking accept-new

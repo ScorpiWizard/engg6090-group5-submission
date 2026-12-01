@@ -1,0 +1,16 @@
+target/
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+.DS_Store
+secrets/
+*.env
+# real TA kit files: only the *.example templates are published
+**/ta-kit/wifi.txt
+**/ta-kit/*.nmconnection
+**/ta-kit/tailscale.key
+**/ta-kit/authorized_keys
+**/ta-kit/panel-lan
+**/g5/ta/*
+!**/g5/ta/*.example

@@ -1,0 +1,4 @@
+# Where this copy of the robot software came from (written by the export script)
+source repository: the team's robot software repository (robot-sw)
+source commit: 0b776f3
+export date: 2026-11-30

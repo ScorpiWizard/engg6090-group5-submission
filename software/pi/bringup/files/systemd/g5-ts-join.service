@@ -1,0 +1,17 @@
+# g5-robot: join Tailscale with the auth key the TA card kit staged (pi/bringup/pi/g5-ts-join;
+# written by g5-ta-kit --install). Retries for up to 15 min, deletes the key after a good join.
+# Also runs when the card has a g5/ta folder, to refresh ta-status.txt once the network is up.
+[Unit]
+Description=g5-robot: join Tailscale with the TA kit key
+Wants=network-online.target tailscaled.service
+After=network-online.target tailscaled.service
+ConditionPathExists=|/etc/g5/tailscale.key
+ConditionPathExists=|/boot/firmware/g5/ta
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/g5-ts-join
+TimeoutStartSec=20min
+
+[Install]
+WantedBy=multi-user.target

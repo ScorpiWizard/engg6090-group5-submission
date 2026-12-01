@@ -1,0 +1,425 @@
+#!/bin/sh
+# g5-ta-kit: apply the TA card kit from the SD card's boot partition (bootfs/g5/ta/).
+# Runs ON THE PI as root: at every boot by g5-ta-kit.service (before NetworkManager starts), and
+# by g5/net-setup.sh (cloud-init bootcmd) as a fallback. Card files (pi/bringup/ta-kit/README.txt):
+#   authorized_keys (.txt, *.pub)  SSH public keys -> /home/robot/.ssh/authorized_keys (appended, unique)
+#   wifi.txt                       SSID=/PSK= lines -> NetworkManager profile g5-ta-wifi
+#   *.nmconnection                 full NetworkManager keyfiles -> /etc/NetworkManager/system-connections/
+#   tailscale.key                  auth key -> /etc/g5/tailscale.key; g5-ts-join.service joins with it
+#   panel-lan                      flag: the dashboard also listens on the local network (private ranges)
+# Secret files are deleted from the card (shred) after use. Nothing on the card is ever executed,
+# and secret values are never printed. Status (no secrets): bootfs/g5/ta-status.txt.
+# State: /var/lib/g5/ta-kit/ (last-run, last-ok = at least one key was added from a card, ts-join).
+#
+# usage: g5-ta-kit [--root DIR] [--boot DIR] [--install | --status]
+#   (none)      apply the kit, then write the status file
+#   --install   copy g5-ta-kit + g5-ts-join to /usr/local/sbin, write + enable g5-ta-kit.service and
+#               g5-ts-join.service (copies of pi/bringup/files/systemd/). Idempotent. Applies nothing.
+#   --status    only rewrite the status file
+#   --root DIR  fake root (tests): every path gets DIR in front; system commands (systemctl, nmcli,
+#               chown, ip, tailscale) are only printed ("would run"), unless G5_TA_KIT_STUBS=1
+#               (the test puts stub commands first on PATH)
+#   --boot DIR  boot partition (default <root>/boot/firmware)
+# Exit: 0 ok or nothing to do, 1 something on the card was rejected or failed (see status), 2 usage.
+set -u
+
+usage() { echo "usage: g5-ta-kit [--root DIR] [--boot DIR] [--install | --status]"; }
+ROOT="" BOOT="" MODE=apply
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --root) [ $# -ge 2 ] || { usage >&2; exit 2; }; ROOT="${2%/}"; shift ;;
+    --boot) [ $# -ge 2 ] || { usage >&2; exit 2; }; BOOT="${2%/}"; shift ;;
+    --install) MODE=install ;;
+    --status) MODE=status ;;
+    -h|--help) usage; exit 0 ;;
+    *) usage >&2; exit 2 ;;
+  esac
+  shift
+done
+if [ -n "$ROOT" ]; then
+  [ -d "$ROOT" ] || { echo "no such root: $ROOT" >&2; exit 2; }
+elif [ "$(id -u)" != 0 ]; then
+  echo "run as root: sudo $0" >&2; exit 1
+fi
+[ -n "$BOOT" ] || BOOT="$ROOT/boot/firmware"
+
+SELF="$0"
+HERE="$(cd "$(dirname "$0")" && pwd)"
+KIT="$BOOT/g5/ta"
+STATUS="$BOOT/g5/ta-status.txt"
+TA_USER="${G5_TA_USER:-robot}"
+SSHDIR="$ROOT/home/$TA_USER/.ssh"
+AK="$SSHDIR/authorized_keys"
+NMDIR="$ROOT/etc/NetworkManager/system-connections"
+TSKEY="$ROOT/etc/g5/tailscale.key"
+STATE="$ROOT/var/lib/g5/ta-kit"
+UNITDIR="$ROOT/etc/systemd/system"
+DROPIN="$UNITDIR/g5-panel.service.d/ta-lan.conf"
+SBIN="$ROOT/usr/local/sbin"
+LOCK="$ROOT/run/g5-ta-kit.lock"
+LAN_ALLOW="127.0.0.0/8,::1/128,100.64.0.0/10,fd7a:115c:a1e0::/48,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fe80::/10"
+umask 077
+
+live() { [ -z "$ROOT" ]; }
+can_sys() { live || [ "${G5_TA_KIT_STUBS:-0}" = 1 ]; }
+# System commands: run on the live system (or against test stubs), else only printed.
+sys() { if can_sys; then "$@"; else echo "would run: $*"; fi; }
+log() { echo "g5-ta-kit: $*"; }
+ERR=""
+err() { echo "g5-ta-kit: ERROR: $*" >&2; ERR="${ERR:+$ERR; }$*"; }
+now() { date '+%Y-%m-%d %H:%M:%S %z'; }
+gone() { shred -u "$1" 2>/dev/null || rm -f "$1"; }   # delete a card file that held a secret
+# Text only: keep letters, digits and a few signs (key comments, profile names in the status file).
+clean() { tr -cd 'A-Za-z0-9@._+-' | cut -c1-40; }
+
+mkdir -p "$(dirname "$LOCK")"
+if ! mkdir "$LOCK" 2>/dev/null; then log "another g5-ta-kit run is active; skipped"; exit 0; fi
+trap 'rmdir "$LOCK" 2>/dev/null' EXIT
+
+# ---- install (units + both scripts) ----
+unit_kit() {
+  cat <<'EOF'
+# g5-robot: apply the TA card kit at boot (pi/bringup/pi/g5-ta-kit; written by g5-ta-kit --install).
+# Card folder bootfs/g5/ta/: SSH keys, Wi-Fi, Tailscale key, dashboard LAN flag. Runs before
+# NetworkManager so a new Wi-Fi profile is there when it starts. Status: bootfs/g5/ta-status.txt
+[Unit]
+Description=g5-robot: apply the TA card kit (bootfs/g5/ta)
+RequiresMountsFor=/boot/firmware
+After=local-fs.target boot-firmware.mount
+Before=NetworkManager.service network-pre.target
+Wants=network-pre.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/g5-ta-kit
+
+[Install]
+WantedBy=multi-user.target
+EOF
+}
+unit_join() {
+  cat <<'EOF'
+# g5-robot: join Tailscale with the auth key the TA card kit staged (pi/bringup/pi/g5-ts-join;
+# written by g5-ta-kit --install). Retries for up to 15 min, deletes the key after a good join.
+# Also runs when the card has a g5/ta folder, to refresh ta-status.txt once the network is up.
+[Unit]
+Description=g5-robot: join Tailscale with the TA kit key
+Wants=network-online.target tailscaled.service
+After=network-online.target tailscaled.service
+ConditionPathExists=|/etc/g5/tailscale.key
+ConditionPathExists=|/boot/firmware/g5/ta
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/g5-ts-join
+TimeoutStartSec=20min
+
+[Install]
+WantedBy=multi-user.target
+EOF
+}
+# put SRC DST MODE: copy when different. Returns 0 when it changed DST.
+put() {
+  if [ -f "$2" ] && cmp -s "$1" "$2"; then return 1; fi
+  mkdir -p "$(dirname "$2")"
+  if cp "$1" "$2.new.$$" && chmod "$3" "$2.new.$$" && mv "$2.new.$$" "$2"; then
+    log "installed $2"; return 0
+  fi
+  err "cannot write $2"; return 1
+}
+do_install() {
+  changed=0 units_changed=0
+  [ -f "$HERE/g5-ts-join" ] || { err "g5-ts-join not found next to $SELF"; return 1; }
+  put "$SELF" "$SBIN/g5-ta-kit" 755 && changed=1
+  put "$HERE/g5-ts-join" "$SBIN/g5-ts-join" 755 && changed=1
+  tmp="$(mktemp "${TMPDIR:-/tmp}/g5-ta-kit.XXXXXX")"
+  unit_kit >"$tmp"; put "$tmp" "$UNITDIR/g5-ta-kit.service" 644 && units_changed=1
+  unit_join >"$tmp"; put "$tmp" "$UNITDIR/g5-ts-join.service" 644 && units_changed=1
+  rm -f "$tmp"
+  if [ "$units_changed" = 1 ]; then changed=1; sys systemctl daemon-reload; fi
+  for u in g5-ta-kit.service g5-ts-join.service; do
+    w="$UNITDIR/multi-user.target.wants/$u"
+    if live; then
+      if ! systemctl is-enabled --quiet "$u" 2>/dev/null; then systemctl enable --quiet "$u"; changed=1; log "enabled $u"; fi
+    elif [ ! -e "$w" ] && [ ! -L "$w" ]; then
+      mkdir -p "$(dirname "$w")"; ln -s "/etc/systemd/system/$u" "$w"; changed=1; log "enabled $u"
+    fi
+  done
+  [ "$changed" = 1 ] || log "already installed"
+  return 0
+}
+
+# ---- SSH keys ----
+is_pubkey() {
+  printf '%s\n' "$1" | grep -Eq '^(ssh-ed25519|ssh-rsa|ecdsa-sha2-nistp(256|384|521)|sk-ssh-ed25519@openssh\.com|sk-ecdsa-sha2-nistp256@openssh\.com) [A-Za-z0-9+/]{60,}={0,3}( .*)?$'
+}
+KEYS_ADDED=0 KEYS_DUP=0 KEYS_JUNK=0
+apply_keys_file() {  # $1 = card file
+  f="$1"
+  mkdir -p "$SSHDIR"
+  tmp="$AK.g5-ta-kit.$$"
+  if [ -f "$AK" ]; then cat "$AK" >"$tmp"; else : >"$tmp"; fi
+  if [ -s "$tmp" ] && [ -n "$(tail -c1 "$tmp")" ]; then echo >>"$tmp"; fi
+  added=0
+  while IFS= read -r line || [ -n "$line" ]; do
+    line="$(printf '%s' "$line" | tr -d '\r')"
+    case "$line" in
+      ''|'#'*) continue ;;
+      *PRIVATE\ KEY*) err "a PRIVATE key was on the card (deleted, not used); put only the .pub file there"; continue ;;
+    esac
+    if ! is_pubkey "$line"; then KEYS_JUNK=$((KEYS_JUNK + 1)); continue; fi
+    body="$(printf '%s\n' "$line" | awk '{print $2}')"
+    if awk -v b="$body" '{ for (i = 1; i <= NF; i++) if ($i == b) f = 1 } END { exit !f }' "$tmp"; then
+      KEYS_DUP=$((KEYS_DUP + 1)); continue
+    fi
+    printf '%s\n' "$line" >>"$tmp"
+    added=$((added + 1))
+  done <"$f"
+  if [ "$added" -gt 0 ]; then
+    chmod 600 "$tmp" && mv "$tmp" "$AK"
+    KEYS_ADDED=$((KEYS_ADDED + added))
+  else
+    rm -f "$tmp"
+  fi
+  gone "$f"
+}
+apply_keys() {
+  any=0
+  for f in "$KIT/authorized_keys" "$KIT/authorized_keys.txt" "$KIT"/*.pub; do
+    [ -f "$f" ] || continue
+    any=1; DID=1
+    apply_keys_file "$f"
+  done
+  [ "$any" = 1 ] || return 0
+  if [ -f "$AK" ]; then
+    chmod 700 "$SSHDIR"; chmod 600 "$AK"
+    sys chown "$TA_USER:$TA_USER" "$SSHDIR" "$AK"
+  fi
+  if [ "$KEYS_ADDED" -gt 0 ]; then
+    mkdir -p "$STATE"
+    printf 'time: %s\nkeys added: %s\n' "$(now)" "$KEYS_ADDED" >"$STATE/last-ok"
+  fi
+  log "ssh keys: $KEYS_ADDED added, $KEYS_DUP already there, $KEYS_JUNK lines ignored (not a public key)"
+}
+
+# ---- Wi-Fi ----
+# Escape a value for a NetworkManager keyfile (GLib key file string), as flash-sd.sh kf_escape:
+# backslash -> \\, tab -> \t, a leading space -> \s.
+kf_escape() {
+  printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e "s/$(printf '\t')/\\\\t/g" -e 's/^ /\\s/'
+}
+new_uuid() {
+  cat /proc/sys/kernel/random/uuid 2>/dev/null && return 0
+  command -v uuidgen >/dev/null 2>&1 && uuidgen | tr 'ABCDEF' 'abcdef'
+}
+WIFI_NAMES="" WIFI_INSTALLED=0
+# nm_install SRC NAME: install a keyfile as a root-only NetworkManager profile (CR removed).
+nm_install() {
+  mkdir -p "$NMDIR"
+  if tr -d '\r' <"$1" >"$NMDIR/.$2.new.$$" && chmod 600 "$NMDIR/.$2.new.$$" \
+     && mv "$NMDIR/.$2.new.$$" "$NMDIR/$2"; then
+    sys chown root:root "$NMDIR/$2"
+    WIFI_INSTALLED=1
+    log "wifi profile installed: $NMDIR/$2"
+    return 0
+  fi
+  err "cannot write $NMDIR/$2"; return 1
+}
+apply_wifi_txt() {
+  f=""
+  for c in "$KIT/wifi.txt" "$KIT/wifi.txt.txt"; do
+    if [ -f "$c" ]; then f="$c"; break; fi
+  done
+  [ -n "$f" ] || return 0
+  DID=1
+  ssid="" psk="" bom="$(printf '\357\273\277')"
+  while IFS= read -r line || [ -n "$line" ]; do
+    line="$(printf '%s' "$line" | tr -d '\r')"
+    line="${line#"$bom"}"
+    case "$line" in
+      [Ss][Ss][Ii][Dd]=*) ssid="${line#*=}" ;;
+      [Pp][Ss][Kk]=*|[Pp][Aa][Ss][Ss][Ww][Oo][Rr][Dd]=*) psk="${line#*=}" ;;
+    esac
+  done <"$f"
+  gone "$f"
+  if [ -z "$ssid" ]; then err "wifi.txt has no SSID= line (file deleted; write it again)"; return 0; fi
+  case "$ssid$psk" in *'<'*'>'*) err "wifi.txt still has <placeholders> (file deleted; write it again)"; return 0 ;; esac
+  if [ -n "$psk" ] && { [ "${#psk}" -lt 8 ] || [ "${#psk}" -gt 64 ]; }; then
+    err "wifi.txt: PSK must be 8 to 63 characters (file deleted; write it again)"; return 0
+  fi
+  u="$(new_uuid || true)"
+  mkdir -p "$NMDIR"
+  tmp="$NMDIR/.g5-ta-wifi.txt.$$"
+  {
+    echo "# g5-robot: Wi-Fi from the TA card kit (bootfs/g5/ta/wifi.txt), written by g5-ta-kit"
+    echo "[connection]"
+    echo "id=g5-ta-wifi"
+    [ -z "$u" ] || echo "uuid=$u"
+    echo "type=wifi"
+    echo "autoconnect=true"
+    echo "autoconnect-priority=40"
+    echo "autoconnect-retries=0"
+    echo
+    echo "[wifi]"
+    echo "mode=infrastructure"
+    printf '%s\n' "ssid=$(kf_escape "$ssid")"
+    echo "powersave=2"
+    echo
+    if [ -n "$psk" ]; then
+      echo "[wifi-security]"
+      echo "key-mgmt=wpa-psk"
+      printf '%s\n' "psk=$(kf_escape "$psk")"
+      echo
+    fi
+    echo "[ipv4]"
+    echo "method=auto"
+    echo
+    echo "[ipv6]"
+    echo "addr-gen-mode=default"
+    echo "method=auto"
+  } >"$tmp"
+  ssid="" psk=""
+  nm_install "$tmp" g5-ta-wifi.nmconnection && WIFI_NAMES="${WIFI_NAMES:+$WIFI_NAMES, }g5-ta-wifi"
+  rm -f "$tmp"
+}
+apply_nm_files() {
+  for f in "$KIT"/*.nmconnection; do
+    [ -f "$f" ] || continue
+    DID=1
+    n="$(basename "$f")"
+    if ! grep -q '^\[connection\]' "$f"; then
+      err "$(printf '%s' "$n" | clean) is not a NetworkManager profile (no [connection] line; deleted)"; gone "$f"; continue
+    fi
+    if grep -Eq '^[a-z0-9-]+=.*<[^>]*>' "$f"; then
+      err "$(printf '%s' "$n" | clean) still has <placeholders> (deleted; fill it in and copy it again)"; gone "$f"; continue
+    fi
+    safe="$(printf '%s' "${n%.nmconnection}" | tr -c 'A-Za-z0-9._-' '_').nmconnection"
+    id="$(sed -n 's/^id=//p' "$f" | head -n1 | clean)"
+    nm_install "$f" "$safe" && WIFI_NAMES="${WIFI_NAMES:+$WIFI_NAMES, }${id:-$safe}"
+    gone "$f"
+  done
+}
+
+# ---- Tailscale key ----
+TS_STAGED=0
+apply_tskey() {
+  f=""
+  for c in "$KIT/tailscale.key" "$KIT/tailscale.key.txt"; do
+    if [ -f "$c" ]; then f="$c"; break; fi
+  done
+  [ -n "$f" ] || return 0
+  DID=1
+  k="$(head -n1 "$f" | tr -d '\r \t')"
+  case "$k" in
+    tskey-?*) ;;
+    *) k=""; err "tailscale.key does not look like a Tailscale auth key (tskey-...; deleted)"; gone "$f"; return 0 ;;
+  esac
+  mkdir -p "$(dirname "$TSKEY")" "$STATE"
+  chmod 700 "$(dirname "$TSKEY")"
+  printf '%s\n' "$k" >"$TSKEY.new.$$" && chmod 600 "$TSKEY.new.$$" && mv "$TSKEY.new.$$" "$TSKEY"
+  k=""
+  sys chown root:root "$TSKEY"
+  gone "$f"
+  TS_STAGED=1
+  echo "key staged $(now), joining once the network is up" >"$STATE/ts-join"
+  sys systemctl --no-block start g5-ts-join.service
+  log "tailscale key staged in /etc/g5/tailscale.key"
+}
+
+# ---- dashboard LAN flag ----
+dropin_text() {
+  cat <<EOF
+# Written by g5-ta-kit because bootfs/g5/ta/panel-lan is on the SD card: the dashboard also listens
+# on the local network, private address ranges only. Delete panel-lan from the card and reboot to
+# go back to the default (127.0.0.1 + Tailscale only).
+[Service]
+Environment=G5_PANEL_BIND=0.0.0.0
+Environment=G5_PANEL_ALLOW=$LAN_ALLOW
+Environment=G5_PANEL_HOSTS=g5-robot.local
+EOF
+}
+apply_panel() {
+  [ -d "$BOOT/g5" ] || return 0   # boot partition not mounted: leave the setting alone
+  changed=0
+  if [ -e "$KIT/panel-lan" ] || [ -e "$KIT/panel-lan.txt" ]; then
+    if ! dropin_text | cmp -s - "$DROPIN"; then
+      mkdir -p "$(dirname "$DROPIN")"
+      dropin_text >"$DROPIN.new.$$" && chmod 644 "$DROPIN.new.$$" && mv "$DROPIN.new.$$" "$DROPIN"
+      changed=1; log "dashboard: local network on ($DROPIN)"
+    fi
+  elif [ -f "$DROPIN" ]; then
+    rm -f "$DROPIN"; rmdir "$(dirname "$DROPIN")" 2>/dev/null
+    changed=1; log "dashboard: local network off (drop-in removed)"
+  fi
+  if [ "$changed" = 1 ]; then
+    sys systemctl daemon-reload
+    sys systemctl --no-block try-restart g5-panel.service
+  fi
+  return 0
+}
+
+# ---- status (bootfs/g5/ta-status.txt: no secrets) ----
+panel_mode() {
+  if [ -f "$DROPIN" ]; then echo "local network + Tailscale (panel-lan flag): http://<robot-ip>:8090"
+  else echo "127.0.0.1 + Tailscale only (default): http://g5-robot:8090 or an SSH tunnel"; fi
+}
+lan_ips() {
+  if ! can_sys || ! command -v ip >/dev/null 2>&1; then echo "not checked"; return 0; fi
+  ips="$(ip -4 -o addr show scope global 2>/dev/null \
+    | awk '$2 != "tailscale0" { split($4, a, "/"); printf "%s%s (%s)", s, a[1], $2; s = ", " }')"
+  echo "${ips:-none yet (no network)}"
+}
+ts_state() {
+  if ! can_sys || ! command -v tailscale >/dev/null 2>&1; then echo "not installed"; return 0; fi
+  st="$(tailscale status --json 2>/dev/null | sed -n 's/.*"BackendState": *"\([A-Za-z]*\)".*/\1/p' | head -n1)"
+  tip="$(tailscale ip -4 2>/dev/null | head -n1)"
+  echo "${st:-not running}${tip:+, ip $tip}"
+}
+write_status() {
+  [ -d "$BOOT/g5" ] || return 0
+  new="$STATUS.new.$$"
+  {
+    echo "g5-robot TA kit status (written by g5-ta-kit; never contains passwords or keys)"
+    echo "time: $(now)"
+    if [ -f "$STATE/last-run" ]; then cat "$STATE/last-run"; else echo "last kit run: no kit files found on the card yet"; fi
+    echo "dashboard: $(panel_mode)"
+    echo "lan ipv4: $(lan_ips)"
+    echo "tailscale: $(ts_state)"
+    if [ -f "$STATE/ts-join" ]; then echo "tailscale join: $(cat "$STATE/ts-join")"; fi
+  } >"$new"
+  if [ -f "$STATUS" ] && [ "$(grep -v '^time: ' "$STATUS")" = "$(grep -v '^time: ' "$new")" ]; then
+    rm -f "$new"; return 0
+  fi
+  mv "$new" "$STATUS"
+}
+
+# ---- main ----
+case "$MODE" in
+  install) do_install; rc=$?; [ -z "$ERR" ] || rc=1; exit "$rc" ;;
+  status) write_status; exit 0 ;;
+esac
+DID=0
+if [ -d "$KIT" ]; then
+  rm -f "$KIT"/._* 2>/dev/null   # macOS AppleDouble files
+  apply_keys
+  apply_wifi_txt
+  apply_nm_files
+  apply_tskey
+  if [ "$WIFI_INSTALLED" = 1 ]; then sys nmcli connection reload >/dev/null 2>&1 || true; fi
+fi
+apply_panel
+if [ "$DID" = 1 ]; then
+  mkdir -p "$STATE"
+  {
+    echo "last kit run: $(now)"
+    # counts only: key comments (user@laptop) and network names stay off the card and out of the state
+    echo "ssh keys: $KEYS_ADDED added, $KEYS_DUP already there, $KEYS_JUNK lines ignored (not a public key)"
+    echo "wifi profiles installed: $(printf '%s' "$WIFI_NAMES" | tr ',' '\n' | grep -c '[^ ]')"
+    if [ "$TS_STAGED" = 1 ]; then echo "tailscale key: staged"; else echo "tailscale key: none on the card"; fi
+    echo "last error: ${ERR:-none}"
+  } >"$STATE/last-run"
+  sync
+fi
+write_status
+[ -z "$ERR" ] || exit 1
+exit 0

@@ -1,0 +1,21 @@
+[package]
+name = "g5-sim"
+version = "0.1.0"
+edition = "2021"
+description = "2D maze simulator for the ENGG*6090 Group 5 robot (Mac only): physics, sensors, Mode A batch, Mode B fake ESP32"
+publish = false
+
+# Own workspace: never part of protocol/, motion/ or pi/rust builds.
+[workspace]
+
+[dependencies]
+g5-protocol = { path = "../protocol", features = ["std"] }
+g5-motion = { path = "../motion" }
+g5-run = { path = "../pi/rust/crates/g5-run" }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+toml = "0.9"
+rand = { version = "0.8", features = ["small_rng"] }
+
+[profile.release]
+debug = false

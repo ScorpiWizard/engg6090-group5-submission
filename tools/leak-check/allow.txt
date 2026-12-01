@@ -1,0 +1,15 @@
+# Reviewed leak-check hits that are fine to publish.
+# One per line: <glob><TAB><category><TAB>sha256:<16 hex>
+#   glob     matches the repo-relative path (a leading * also matches the team copy's layout)
+#   sha256   fingerprint of the one accepted value; print it with: leak_check.py --show-hash <file>
+# An entry accepts only that value in matching files; any other value still fails.
+# Entries without a hash are ignored. secret-value hits can never be accepted here.
+# Each entry gets a comment line with its reason. The hooks print a warning when this file changes.
+
+# 2026-11-30: LAN-filter unit test inputs (made-up addresses, not real hosts).
+*pi/panel/test_panel_lan.py	private-ip	sha256:0546412d61ba57f1
+*pi/panel/test_panel_lan.py	private-ip	sha256:b6467324fb89c12e
+*pi/panel/test_panel_lan.py	private-ip	sha256:552354592821b7e6
+*pi/panel/test_panel_lan.py	tailscale-ip	sha256:dacf3f4d33be55bc
+# 2026-11-30: made-up Wi-Fi identity "oldid" in the bring-up alias test.
+*pi/bringup/test/run.sh	wifi	sha256:c9d37bcf90fc4e2f

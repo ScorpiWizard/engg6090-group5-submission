@@ -1,0 +1,277 @@
+#!/usr/bin/env bash
+# g5-handback-wipe: privacy wipe before the robot's Pi is handed back.
+# Runs on the Pi as root. Dry run by default (prints the plan, changes nothing).
+# Usage: g5-handback-wipe [--apply] [--root DIR] [--boot DIR] [--keep-data]
+#                         [--handover-key FILE] [--kit-tested] [--detach]
+# Output lines: "[plan|done|skip|FAIL] <step> <path> (<count>, <size>)". Never file contents.
+# Exit: 0 clean, 1 leftovers or failures, 2 bad usage, 3 refused.
+set -u
+
+APPLY=0; ROOT=""; BOOT=""; KEEP_DATA=0; HKEY=""; KIT_TESTED=0; DETACH=0
+ARGS=("$@")
+usage() { sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'; }
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --apply) APPLY=1 ;;
+    --root) [ $# -ge 2 ] || { usage; exit 2; }; ROOT="$2"; shift ;;
+    --boot) [ $# -ge 2 ] || { usage; exit 2; }; BOOT="$2"; shift ;;
+    --keep-data) KEEP_DATA=1 ;;
+    --handover-key) [ $# -ge 2 ] || { usage; exit 2; }; HKEY="$2"; shift ;;
+    --kit-tested) KIT_TESTED=1 ;;
+    --detach) DETACH=1 ;;
+    -h|--help) usage; exit 0 ;;
+    *) echo "unknown option: $1" >&2; usage >&2; exit 2 ;;
+  esac
+  shift
+done
+ROOT="${ROOT%/}"
+[ -n "$BOOT" ] || BOOT="$ROOT/boot/firmware"
+HERE="$(cd "$(dirname "$0")" && pwd)"
+ACTIONS=0; FAILS=0; HITS=0
+
+# System commands: real on the Pi; with --root only printed unless G5_WIPE_STUBS=1.
+sys() {
+  if [ -n "$ROOT" ] && [ "${G5_WIPE_STUBS:-0}" != 1 ]; then echo "[cmd] $*"; return 0; fi
+  "$@"
+}
+line() { echo "[$1] $2 ${3#"$ROOT"} ($4, $5)"; }
+sizeof() { du -sk "$1" 2>/dev/null | awk '{print $1 " KiB"}'; }
+countof() { if [ -d "$1" ]; then find "$1" -type f 2>/dev/null | wc -l | tr -d ' '; else echo 1; fi; }
+
+# Delete paths if present.
+del() {
+  local step="$1" p c s
+  shift
+  for p in "$@"; do
+    [ -e "$p" ] || [ -L "$p" ] || continue
+    c="$(countof "$p")"; s="$(sizeof "$p")"
+    ACTIONS=$((ACTIONS + 1))
+    if [ "$APPLY" = 1 ]; then
+      if rm -rf -- "$p" 2>/dev/null; then line "done" "$step" "$p" "$c files" "$s"
+      else line FAIL "$step" "$p" "$c files" "$s"; FAILS=$((FAILS + 1)); fi
+    else line plan "$step" "$p" "$c files" "$s"; fi
+  done
+}
+# Truncate a non-empty file.
+trunc() {
+  local step="$1" p="$2"
+  [ -s "$p" ] || return 0
+  ACTIONS=$((ACTIONS + 1))
+  if [ "$APPLY" = 1 ]; then
+    if : > "$p" 2>/dev/null; then line "done" "$step" "$p" "1 file" "truncated"
+    else line FAIL "$step" "$p" "1 file" "-"; FAILS=$((FAILS + 1)); fi
+  else line plan "$step" "$p" "1 file" "$(sizeof "$p")"; fi
+}
+# Remove lines matching an ERE (key lines) from a file.
+strip_lines() {
+  local step="$1" p="$2" re="$3" n
+  [ -f "$p" ] || return 0
+  n="$(grep -Ec -- "$re" "$p" 2>/dev/null)" || n=0
+  [ "$n" -gt 0 ] || return 0
+  ACTIONS=$((ACTIONS + 1))
+  if [ "$APPLY" = 1 ]; then
+    grep -Ev -- "$re" "$p" > "$p.g5tmp" 2>/dev/null
+    if cat "$p.g5tmp" > "$p" && rm -f "$p.g5tmp"; then line "done" "$step" "$p" "$n lines" "removed"
+    else line FAIL "$step" "$p" "$n lines" "-"; FAILS=$((FAILS + 1)); fi
+  else line plan "$step" "$p" "$n lines" "remove"; fi
+}
+
+# Replace a file with a stock default (for files the system still reads).
+restore() {
+  local step="$1" p="$2" content="$3"
+  [ -f "$p" ] || return 0
+  [ "$(cat "$p")" = "$content" ] && return 0
+  ACTIONS=$((ACTIONS + 1))
+  if [ "$APPLY" = 1 ]; then
+    if printf '%s\n' "$content" > "$p" 2>/dev/null; then line "done" "$step" "$p" "1 file" "stock default"
+    else line FAIL "$step" "$p" "1 file" "-"; FAILS=$((FAILS + 1)); fi
+  else line plan "$step" "$p" "1 file" "restore stock default"; fi
+}
+
+KEYRE='(ssh-(rsa|ed25519|dss) |ecdsa-sha2-|sk-ssh-|sk-ecdsa-)'
+valid_key() { [ -f "$1" ] && grep -Eq '^(ssh-(rsa|ed25519)|ecdsa-sha2-nistp[0-9]+|sk-ssh-ed25519@openssh.com|sk-ecdsa-sha2-nistp256@openssh.com) [A-Za-z0-9+/=]{40,}' "$1"; }
+kit_ok() {
+  local w="$ROOT/etc/systemd/system/multi-user.target.wants"
+  [ -e "$w/g5-ta-kit.service" ] && [ -e "$w/g5-ts-join.service" ] && [ -e "$ROOT/var/lib/g5/ta-kit/last-ok" ]
+}
+
+# ---- guards ----
+if [ "$APPLY" = 1 ]; then
+  if [ -n "$HKEY" ] && ! valid_key "$HKEY"; then echo "refused: --handover-key is not a valid ssh public key" >&2; exit 3; fi
+  if [ -z "$HKEY" ] && ! { [ "$KIT_TESTED" = 1 ] && kit_ok; }; then
+    echo "refused: --apply needs --handover-key FILE or --kit-tested (kit units enabled and kit last-ok present)" >&2; exit 3
+  fi
+  if [ -n "${SSH_CONNECTION:-}" ] && [ "$DETACH" != 1 ]; then
+    echo "refused: running over SSH; the wipe cuts the network. Use --detach" >&2; exit 3
+  fi
+fi
+
+# ---- detach: re-run under systemd-run, report to the card, power off ----
+if [ "$APPLY" = 1 ] && [ "$DETACH" = 1 ] && [ -z "${G5_WIPE_CHILD:-}" ]; then
+  REP="$BOOT/g5/handback-report.txt"
+  rest=()
+  for a in "${ARGS[@]}"; do [ "$a" = --detach ] || rest+=("$a"); done
+  # shellcheck disable=SC2016
+  sys systemd-run --unit g5-handback-wipe --collect -E G5_WIPE_CHILD=1 /bin/bash -c \
+    'r="$1"; shift; mkdir -p "$(dirname "$r")"; "$@" > "$r" 2>&1; echo "exit $?" >> "$r"; sync; systemctl poweroff' \
+    _ "$REP" "$0" "${rest[@]}"
+  echo "[done] detach started; report goes to ${REP#"$ROOT"}; the Pi powers off when finished"
+  exit 0
+fi
+
+# ---- 0 install the TA kit, copy card templates ----
+if [ "$APPLY" = 1 ]; then
+  KIT=""
+  for k in "$HERE/g5-ta-kit" "$ROOT/usr/local/sbin/g5-ta-kit"; do [ -f "$k" ] && { KIT="$k"; break; }; done
+  if [ -n "$KIT" ]; then
+    if [ -n "$ROOT" ]; then kitargs=(--root "$ROOT" --boot "$BOOT" --install); else kitargs=(--install); fi
+    if sh "$KIT" "${kitargs[@]}" >/dev/null 2>&1; then line "done" 0-kit "$ROOT/usr/local/sbin/g5-ta-kit" "install" "-"
+    else line FAIL 0-kit "$KIT" "install" "-"; FAILS=$((FAILS + 1)); fi
+  else line FAIL 0-kit "g5-ta-kit" "not found" "-"; FAILS=$((FAILS + 1)); fi
+  for t in "$HERE/ta-kit" "$HERE/../ta-kit"; do
+    [ -d "$t" ] || continue
+    mkdir -p "$BOOT/g5/ta"
+    for f in "$t"/README.txt "$t"/*.example; do [ -f "$f" ] && cp "$f" "$BOOT/g5/ta/"; done
+    line "done" 0-templates "$BOOT/g5/ta" "copied" "-"; break
+  done
+fi
+
+# ---- 1 stop robot services ----
+# Real unit names from robot-sw/tools/pi/systemd/ (path unit first so it cannot re-trigger poweroff).
+for u in g5-poweroff.path g5-poweroff.service robotd.service g5-panel.service g5-vision.service; do
+  [ -e "$ROOT/etc/systemd/system/$u" ] || [ -e "$ROOT/lib/systemd/system/$u" ] || continue
+  if [ "$APPLY" = 1 ]; then sys systemctl stop "$u" >/dev/null 2>&1; line "done" 1-stop "$u" "1 unit" "-"
+  else line plan 1-stop "$u" "1 unit" "stop"; fi
+done
+
+# ---- 2 tailscale ----
+if [ -n "$(ls -A "$ROOT/var/lib/tailscale" 2>/dev/null)" ]; then
+  if [ "$APPLY" = 1 ]; then
+    sys tailscale logout >/dev/null 2>&1 || true
+    sys systemctl disable --now tailscaled >/dev/null 2>&1 || true
+    echo "[done] 2-tailscale logout, tailscaled disabled"
+  else echo "[plan] 2-tailscale logout, disable tailscaled"; fi
+fi
+del 2-tailscale "$ROOT"/var/lib/tailscale/* "$ROOT/etc/g5/tailscale.key"
+
+# ---- 3 ssh keys ----
+AK="$ROOT/home/robot/.ssh/authorized_keys"
+if [ -n "$HKEY" ]; then
+  HK="$(grep -Em1 '^(ssh-|ecdsa-|sk-)' "$HKEY" 2>/dev/null | awk '{print $1" "$2}')"
+  if [ -f "$AK" ] && grep -qF -- "$HK" "$AK" && [ "$(grep -cvF -- "$HK" "$AK")" -eq 0 ]; then :; else
+    ACTIONS=$((ACTIONS + 1))
+    if [ "$APPLY" = 1 ]; then
+      mkdir -p "$(dirname "$AK")"
+      grep -Em1 '^(ssh-|ecdsa-|sk-)' "$HKEY" >> "$AK"
+      grep -F -- "$HK" "$AK" | head -n1 > "$AK.g5tmp"; cat "$AK.g5tmp" > "$AK"; rm -f "$AK.g5tmp"
+      chmod 600 "$AK"; sys chown -R robot:robot "$(dirname "$AK")" >/dev/null 2>&1 || true
+      line "done" 3-ssh "$AK" "1 key kept" "-"
+    else line plan 3-ssh "$AK" "keep handover key only" "-"; fi
+  fi
+else
+  trunc 3-ssh "$AK"
+fi
+strip_lines 3-ssh "$BOOT/user-data" "$KEYRE"
+for f in "$ROOT"/var/lib/cloud/instances/*/user-data.txt* "$ROOT"/var/lib/cloud/instances/*/cloud-config.txt; do
+  [ -f "$f" ] || continue
+  case "$f" in *.gz) del 3-ssh "$f" ;; *) strip_lines 3-ssh "$f" "$KEYRE" ;; esac
+done
+# cloud-init's cached copy of user-data (binary pickle; cloud-init rebuilds it at the next boot)
+del 3-ssh "$ROOT"/var/lib/cloud/instances/*/obj.pkl
+# client keys, known hosts and ssh config of every user; root's whole ~/.ssh (root logs in with no key here)
+for h in "$ROOT"/home/*; do
+  [ -d "$h/.ssh" ] || continue
+  del 3-ssh "$h/.ssh/known_hosts" "$h/.ssh/known_hosts.old" "$h/.ssh/config" "$h"/.ssh/id_*
+done
+del 3-ssh "$ROOT/root/.ssh"
+
+# ---- 4 network profiles (keep Ethernet DHCP) and leases ----
+for f in "$ROOT"/etc/NetworkManager/system-connections/*; do
+  [ -e "$f" ] || continue
+  if grep -Eq '^type=(ethernet|802-3-ethernet)' "$f" 2>/dev/null && ! grep -Eq '^method=manual' "$f" 2>/dev/null; then continue; fi
+  del 4-network "$f"
+done
+del 4-network "$ROOT"/var/lib/NetworkManager/*.lease "$ROOT"/var/lib/NetworkManager/internal-*
+# netplan copies of Wi-Fi profiles (NetworkManager on Trixie can store them as YAML, Wi-Fi key in clear text)
+for f in "$ROOT"/etc/netplan/*.yaml; do
+  [ -f "$f" ] || continue
+  grep -Eq '^[[:space:]]*(wifis|access-points|auth|password|psk|identity)[[:space:]]*:' "$f" 2>/dev/null && del 4-network "$f"
+done
+# wpa_supplicant.conf: back to the stock header, no networks (NetworkManager does not read it)
+restore 4-network "$ROOT/etc/wpa_supplicant/wpa_supplicant.conf" "$(printf 'ctrl_interface=DIR=/var/run/wpa_supplicant GROUP=netdev\nupdate_config=1\ncountry=CA')"
+
+# ---- 5 robot data ----
+if [ "$KEEP_DATA" = 1 ]; then echo "[skip] 5-data (--keep-data)"
+else
+  del 5-data "$ROOT/var/lib/g5/runs" "$ROOT/var/lib/g5/arm-teach.jsonl" "$ROOT/home/robot/g5-calib-log" \
+    "$ROOT/home/robot/g5-armtrial-state.json" "$ROOT"/tmp/g5-*
+fi
+
+# ---- 6 robot config ----
+CFG="$ROOT/opt/g5/config/robot.toml"
+if [ -f "$CFG" ] && awk '/^\[/{s=($0=="[vision]")} s && /^[ \t]*detector_url[ \t]*=/ && $0 !~ /=[ \t]*""[ \t]*$/ {f=1} END{exit !f}' "$CFG"; then
+  ACTIONS=$((ACTIONS + 1))
+  if [ "$APPLY" = 1 ]; then
+    if awk '/^\[/{s=($0=="[vision]")} s && /^[ \t]*detector_url[ \t]*=/ {sub(/=.*/, "= \"\"")} {print}' "$CFG" > "$CFG.g5tmp" \
+      && cat "$CFG.g5tmp" > "$CFG" && rm -f "$CFG.g5tmp"; then line "done" 6-config "$CFG" "detector_url" "blanked"
+    else line FAIL 6-config "$CFG" "detector_url" "-"; FAILS=$((FAILS + 1)); fi
+  else line plan 6-config "$CFG" "detector_url" "blank"; fi
+fi
+del 6-config "$ROOT/opt/g5/config/robot.git.toml" "$ROOT"/opt/g5/config/robot.toml.bak-*
+# optional robotd settings (may name a link host); without it robotd uses its built-in defaults,
+# the same values as software/pi/rust/robotd.example.toml
+del 6-config "$ROOT/etc/robotd.toml"
+
+# ---- 7 card logs ----
+del 7-card "$BOOT/g5/firstboot.log" "$BOOT/g5/netdiag.txt" "$BOOT/g5/tailscale-login.txt" "$BOOT/g5/ta-status.txt" \
+  "$BOOT/g5/secrets" "$BOOT/g5/ta/authorized_keys" "$BOOT/g5/ta/wifi.txt" "$BOOT"/g5/ta/*.nmconnection "$BOOT/g5/ta/tailscale.key"
+# panel-lan flag and its drop-in: the dashboard goes back to Tailscale + localhost only
+del 7-card "$BOOT/g5/ta/panel-lan" "$BOOT/g5/ta/panel-lan.txt" "$ROOT/etc/systemd/system/g5-panel.service.d/ta-lan.conf"
+# TA kit state from the last holder (join result, last kit run); last-ok (time + key count) stays for --kit-tested
+del 7-card "$ROOT/var/lib/g5/ta-kit/last-run" "$ROOT/var/lib/g5/ta-kit/ts-join"
+
+# ---- 8 histories and login records ----
+for h in "$ROOT/home/robot" "$ROOT/root"; do
+  del 8-history "$h/.bash_history" "$h/.python_history" "$h/.lesshst" "$h/.viminfo" "$h/.wget-hsts" \
+    "$h/.gitconfig" "$h/.git-credentials" "$h/.config/git/credentials"
+done
+del 8-cron "$ROOT"/var/spool/cron/crontabs/*
+for f in wtmp btmp lastlog; do trunc 8-logins "$ROOT/var/log/$f"; done
+del 8-logs "$ROOT"/var/log/g5-*.log "$ROOT"/var/log/cloud-init*.log
+
+# ---- 9 residual scan (paths only; after --apply) ----
+SCAN=()
+for d in etc home var/lib opt/g5 boot; do [ -d "$ROOT/$d" ] && SCAN+=("$ROOT/$d"); done
+if [ ${#SCAN[@]} -gt 0 ]; then
+  [ "$APPLY" = 1 ] || echo "[plan] 9-scan read-only over: ${SCAN[*]#"$ROOT"} (hits below are paths only)"
+  while IFS= read -r p; do
+    [ -n "$p" ] || continue
+    if [ "$APPLY" = 1 ]; then HITS=$((HITS + 1)); line FAIL 9-scan "$p" "match" "-"
+    else line plan 9-scan "$p" "match" "-"; fi
+  done < <(grep -rIlE --exclude-dir=journal --exclude-dir=dpkg --exclude-dir=apt --exclude='*.example' \
+    -e 'identity=' -e 'password=' -e 'psk=' -e 'tskey' -e '\.ts\.net' \
+    -e '(^|[^0-9.])100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.[0-9]{1,3}\.[0-9]{1,3}' \
+    -e '@uoguelph' -e '@gmail' "${SCAN[@]}" 2>/dev/null)
+  # YAML and binary leftovers where the text scan cannot see them (netplan, wpa_supplicant, cloud-init cache)
+  SCAN2=()
+  for d in etc/netplan etc/wpa_supplicant var/lib/cloud; do [ -d "$ROOT/$d" ] && SCAN2+=("$ROOT/$d"); done
+  if [ ${#SCAN2[@]} -gt 0 ]; then
+    while IFS= read -r p; do
+      [ -n "$p" ] || continue
+      if [ "$APPLY" = 1 ]; then HITS=$((HITS + 1)); line FAIL 9-scan "$p" "match" "-"
+      else line plan 9-scan "$p" "match" "-"; fi
+    done < <(grep -rlaE -e '(password|psk|identity)[[:space:]]*[:=]' -e "$KEYRE" -e 'tskey' "${SCAN2[@]}" 2>/dev/null)
+  fi
+fi
+
+# ---- 10 journal LAST ----
+if [ "$APPLY" = 1 ]; then
+  if sys journalctl --rotate >/dev/null 2>&1 && sys journalctl --vacuum-time=1s >/dev/null 2>&1; then
+    line "done" 10-journal "/var/log/journal" "vacuum" "-"
+  else line FAIL 10-journal "/var/log/journal" "vacuum" "-"; FAILS=$((FAILS + 1)); fi
+elif [ -d "$ROOT/var/log/journal" ]; then echo "[plan] 10-journal /var/log/journal (rotate, vacuum)"
+fi
+
+if [ "$ACTIONS" = 0 ] && [ "$FAILS" = 0 ] && [ "$HITS" = 0 ]; then echo "nothing to do"; fi
+[ "$FAILS" = 0 ] && [ "$HITS" = 0 ] || exit 1
+exit 0

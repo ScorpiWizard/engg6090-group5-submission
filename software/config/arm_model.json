@@ -1,0 +1,2055 @@
+{
+ "version": 1,
+ "frame": "robot frame mm: origin on the floor under the axle midpoint, +x right, +y forward, +z up",
+ "us_per_deg": 11.111,
+ "pulse_limits": [
+  400,
+  2700
+ ],
+ "joints": [
+  {
+   "name": "base",
+   "ch": 0,
+   "zero_us": 1970,
+   "sign": 1,
+   "min_us": 1900,
+   "max_us": 2300,
+   "origin": [
+    9.5,
+    106.25,
+    39
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "confidence": "measured",
+   "geometry_confidence": "cad-file",
+   "note": "2026-11-26: zero_us 2100 -> 2010 (aim fix from grab trials + the team's top-down photo: with the old zero the jaws landed ~4 cm LEFT of the front ToF line at the grab distance; base 2085 held a cylinder ~2.5 cm left of the ToF line, base 1991 was ~3 cm right of it). Folds the arm's sideways offset into the base angle. ESTIMATE, refine from more trials. 2026-11-26 21:00: 2010 -> 1990 (the team after the far-approach grabs: arm 'still a bit to the left'; -20 us = ~8 mm right by armgeo, ~12 mm by the 2085/1991 trial). 21:35: 1990 -> 1970 (the team after the first centre-scan grab: robot body centred, arm still left-biased; another ~1 cm right). Old: 2100 = straight ahead (the team re-seated the disc 2026-11-25, by eye); higher = turns left (+ about +z). Axis = waist axis, x 9.5 / y 106.25 from the arm library placement (rc5 design.json arm_6dof at (0,108,39)) + arm-geometry REPORT.md (axis 9.5 to the side, 1.75 back of the base-face centre)."
+  },
+  {
+   "name": "shoulder",
+   "ch": 1,
+   "zero_us": 1332.5,
+   "sign": -1.09982,
+   "min_us": 1050,
+   "max_us": 1600,
+   "origin": [
+    -3.5,
+    1.5,
+    109.25
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "confidence": "fit",
+   "geometry_confidence": "cad-file",
+   "note": "FIT 2026-11-25 (armfit.py, (design notes): straight up at 1332 us, 10.10 us per deg (+-38 us, +-1.2; 1-sigma, data scatter x1.65). | before the fit: Re-seated horn 2026-11-25 (bracket a quarter turn forward on the spline). The team, joint.py: 400 = arm forward and level, 1350 = straight up. Higher = leans BACK toward the robot (same as before). 1600 = ~22 deg back, kept short of the top hatch. 2026-11-25 21:30: the shoulder could NOT hold the arm leaning ~60 deg forward (fell to the floor twice at 655); min_us raised to 1050 (<= 27 deg lean) until the elbow is re-seated or a stronger servo is fitted.",
+   "fit": {
+    "us_per_deg": 10.1,
+    "us_per_deg_sigma": 0.7,
+    "zero_us_sigma": 23.3,
+    "by": "tools/arm/armfit.py 2026-11-25, (design notes)"
+   }
+  },
+  {
+   "name": "elbow",
+   "ch": 2,
+   "zero_us": 2025,
+   "sign": 1.52665,
+   "min_us": 1900,
+   "max_us": 2700,
+   "origin": [
+    0,
+    0,
+    103
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "confidence": "fit",
+   "geometry_confidence": "cad-file",
+   "note": "FIT 2026-11-25 (armfit.py, (design notes): forearm in line with the upper arm at 2025 us, 7.28 us per deg (+-54 us, +-0.7; 1-sigma, data scatter x1.65). | before the fit: 1930 = straight (the team sliders). Robot day 2026-11-25: 1930 -> 1780 tipped the forearm BACK toward the robot, so HIGHER = forward fold. 2650 (~65 deg forward) is the reach limit (pulse range ends at 2700). 2026-11-25 21:45: The team's balanced grab pose uses 2700 (forearm LEVEL in photos; model puts it ~35 deg above level: zero/scale to re-fit).",
+   "fit": {
+    "us_per_deg": 7.28,
+    "us_per_deg_sigma": 0.41,
+    "zero_us_sigma": 32.7,
+    "by": "tools/arm/armfit.py 2026-11-25, (design notes)"
+   }
+  },
+  {
+   "name": "wrist",
+   "ch": 4,
+   "zero_us": 1485.1,
+   "sign": -1.26454,
+   "min_us": 550,
+   "max_us": 2450,
+   "origin": [
+    0,
+    0,
+    123.4
+   ],
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "confidence": "fit",
+   "geometry_confidence": "cad-file",
+   "note": "FIT 2026-11-25 (armfit.py, (design notes): claw in line with the forearm at 1485 us, 8.79 us per deg (+-99 us, +-0.9; 1-sigma, data scatter x1.65). | before the fit: forearm (elbow shaft to wrist-pitch shaft) 125 mm: The team, calipers 2026-11-25 (CAD said 96.5, old firmware 128)",
+   "fit": {
+    "us_per_deg": 8.79,
+    "us_per_deg_sigma": 0.57,
+    "zero_us_sigma": 60.1,
+    "by": "tools/arm/armfit.py 2026-11-25, (design notes)",
+    "forearm_mm_sigma": 3.9
+   }
+  },
+  {
+   "name": "wrist_roll",
+   "ch": 3,
+   "zero_us": 850,
+   "sign": 1,
+   "min_us": 600,
+   "max_us": 1200,
+   "origin": [
+    0,
+    -27,
+    55.7
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "confidence": "estimate",
+   "geometry_confidence": "cad-file",
+   "note": "ch 3. 850 = jaws open left-right (the team: ~800-900 for an upright bottle, unsure); higher = clockwise (assumed seen from behind the claw). Origin: the cranked wrist puts the roll axis 27 behind the pitch axis (arm straight up) and the roll horn face 55.7 along it (cad-file). Roll barely changes the geometry: tip and grip point sit on the roll axis (+-3 mm)."
+  },
+  {
+   "name": "gripper",
+   "ch": 5,
+   "open_us": 500,
+   "closed_us": 1250,
+   "min_us": 500,
+   "max_us": 1250,
+   "zero_us": 500,
+   "sign": 1,
+   "confidence": "measured",
+   "note": "500 = open (~55 mm, kit listing), ~1280 = closed (the team); never above 1300 (stall). Not in the FK chain; drawn as jaws that open along the wrist_roll frame x axis. 2026-11-25: The team's open = 400 (sliders). 2026-11-25 22:40 the team: jaw range = 500 open .. 1250 fully closed (after lubricating the jaws). Never command past 1250."
+  }
+ ],
+ "tip": {
+  "origin": [
+   0,
+   0,
+   117
+  ]
+ },
+ "grip_point": {
+  "origin": [
+   0,
+   0,
+   77.9
+  ],
+  "fit": {
+   "sigma_mm": 11.8,
+   "by": "armfit.py"
+  }
+ },
+ "links": [
+  {
+   "name": "turret",
+   "from": "base",
+   "to": "shoulder",
+   "radius_mm": 35,
+   "check_body": false,
+   "check_floor": false
+  },
+  {
+   "name": "upper_arm",
+   "from": "shoulder",
+   "to": "elbow",
+   "radius_mm": 24
+  },
+  {
+   "name": "forearm",
+   "from": "elbow",
+   "to": "wrist",
+   "radius_mm": 24
+  },
+  {
+   "name": "wrist",
+   "from": "wrist",
+   "to": "wrist_roll",
+   "radius_mm": 24
+  },
+  {
+   "name": "claw",
+   "from": "wrist_roll",
+   "to": "tip",
+   "radius_mm": 28,
+   "floor_tip_radius_mm": 8,
+   "note": "floor check narrows to 8 at the tip (team 2026-11-26): the gripper body near the roll servo is ~28 round, the finger tips are 4 mm plates (the CAD design notes, comps 24/36). Body checks keep 28."
+  }
+ ],
+ "body": [
+  {
+   "name": "lower deck",
+   "min": [
+    -111.7,
+    -110,
+    29
+   ],
+   "max": [
+    111.7,
+    200,
+    33
+   ]
+  },
+  {
+   "name": "nose cowl",
+   "min": [
+    -113.2,
+    73.7,
+    20.6
+   ],
+   "max": [
+    113.2,
+    207,
+    66
+   ]
+  },
+  {
+   "name": "front ToF pod",
+   "min": [
+    -43.5,
+    177,
+    33
+   ],
+   "max": [
+    17.5,
+    216.9,
+    85.6
+   ]
+  },
+  {
+   "name": "camera mount",
+   "min": [
+    65,
+    88,
+    33
+   ],
+   "max": [
+    95,
+    122,
+    127
+   ]
+  },
+  {
+   "name": "battery hatch",
+   "min": [
+    -58,
+    10.3,
+    45
+   ],
+   "max": [
+    58,
+    61,
+    133.2
+   ]
+  },
+  {
+   "name": "left wing",
+   "min": [
+    -113.2,
+    4.6,
+    28
+   ],
+   "max": [
+    -58,
+    176.1,
+    123.2
+   ]
+  },
+  {
+   "name": "right wing",
+   "min": [
+    58,
+    4.6,
+    28
+   ],
+   "max": [
+    113.2,
+    176.1,
+    123.2
+   ]
+  },
+  {
+   "name": "rear body",
+   "min": [
+    -115.4,
+    -123.2,
+    77
+   ],
+   "max": [
+    115.4,
+    16,
+    134.7
+   ]
+  },
+  {
+   "name": "left wheel",
+   "min": [
+    -150,
+    -36,
+    0
+   ],
+   "max": [
+    -111,
+    36,
+    70
+   ]
+  },
+  {
+   "name": "right wheel",
+   "min": [
+    111,
+    -36,
+    0
+   ],
+   "max": [
+    150,
+    36,
+    70
+   ]
+  }
+ ],
+ "views": [
+  {
+   "name": "front ToF",
+   "origin": [
+    0,
+    211.8,
+    75
+   ],
+   "yaw_deg": 0,
+   "pitch_deg": 4,
+   "hfov_deg": 18,
+   "vfov_deg": 18,
+   "range_mm": 1300
+  },
+  {
+   "name": "camera",
+   "origin": [
+    80,
+    102,
+    112
+   ],
+   "yaw_deg": 2,
+   "pitch_deg": 0,
+   "hfov_deg": 46.8,
+   "vfov_deg": 27.4,
+   "range_mm": 3000
+  }
+ ],
+ "floor_z": 0,
+ "clearance_mm": 15,
+ "self_clearance_mm": 10,
+ "max_deg_per_s": 60,
+ "shoulder_load": {
+  "max_gmm": 75000,
+  "bottle_g": 50,
+  "note": "team 2026-11-26: armgeo shoulder_moment() (masses from the CAD design notes s.6 on the model's points, g x mm forward of the shoulder axis); a pose above max_gmm is UNSAFE. Known holds: bottle_lift 70.5k (every real grab), the team's taught floor grab 'lowered, tube in jaws' + tube 71k. The shoulder dropped the arm twice at 655 us (2026-11-25; rebuilt pose 68-78k, moving fast before the eased ramps). The old bottle_floor_lower was 87k. 75k = 6 % over the best known hold. ESTIMATE: raise only after a real hold test."
+ },
+ "hang": {
+  "palm_back_mm": 23.0,
+  "slab_half_mm": 7.5,
+  "note": "floor set-down on an eased grip (team 2026-11-26): the bottle passes through the gripper slab (~15 mm thick, the CAD design notes, comps 24/36/25/28) at the grip point; swung in the jaws its side meets the palm (pivot screws ~23 mm behind the bottle centre). armgeo.hang_max_swing_deg -> ~16 deg; armplan caps the floor claw angle at 90 + that. ESTIMATE from CAD: measure (experiment 2: the wrist pulse where the hanging bottle first touches the palm) and set palm_back_mm so the swing matches."
+ },
+ "bottle": {
+  "radius_mm": 20.0,
+  "height_mm": 100.0,
+  "xy": [
+   0.0,
+   364
+  ],
+  "grab_pose": "bottle_close",
+  "stand_mm": 213
+ },
+ "poses": [
+  {
+   "name": "ready",
+   "say": "Drive rest (2026-11-27, the team: the arm hit the wall ahead of the nose): The team's taught 'bottle actuale rest postion' (1945/1600/2130/550) with the elbow folded 80 us more and the base centred: upper arm leaned back, claw up over the robot, every arm point >= 25 mm behind the nose (model: frontmost 190 mm ahead of the axle, nose 215). Not straight up (upper arm 26 deg back). Old rest (balanced pose 2080/1600/2700/650, claw front ~261) kept as ready_balanced_20261126; the pre-grab still starts from it (bottle_ready).",
+   "us": {
+    "base": 1970,
+    "shoulder": 1600,
+    "elbow": 2050,
+    "wrist": 550,
+    "wrist_roll": 850,
+    "gripper": 775
+   },
+   "bottle": false,
+   "duration_ms": 3000,
+   "check": {
+    "tip": [
+     6.0,
+     182.0,
+     400.7
+    ],
+    "min_clearance_mm": 24.6,
+    "worst": "upper_arm vs battery hatch",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 24.6
+   }
+  },
+  {
+   "name": "ready_balanced_20261126",
+   "say": "OLD rest (until 2026-11-27): Rest = the team's balanced pose (arm folded back over the robot, jaws hang near the nose; wrist 550 -> 650 for the armgeo claw-vs-ToF-pod clearance). The team 2026-11-26: the arm never points straight up; this is the default rest. Listed right after ready so armgeo checks the drive rest <-> balanced-rest ramp (= rest -> pre-grab start bottle_ready, and ready_end -> stow). duration_ms = bottle_ready's (2300) so this checks the real rest -> pre-grab ramp speed.",
+   "us": {
+    "base": 2080,
+    "shoulder": 1600,
+    "elbow": 2700,
+    "wrist": 650,
+    "wrist_roll": 850,
+    "gripper": 775
+   },
+   "bottle": false,
+   "duration_ms": 2300,
+   "check": {
+    "tip": [
+     -19.6,
+     252.9,
+     135.2
+    ],
+    "min_clearance_mm": 24.0,
+    "worst": "upper_arm vs battery hatch",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 23.0
+   }
+  },
+  {
+   "name": "confirm_wrist",
+   "say": "Only the claw tips a little forward. Check: at the step before, the claw was in line with the arm.",
+   "us": {
+    "base": 2080,
+    "shoulder": 1600,
+    "elbow": 2700,
+    "wrist": 800,
+    "wrist_roll": 850,
+    "gripper": 775
+   },
+   "bottle": false,
+   "duration_ms": 800,
+   "check": {
+    "tip": [
+     -26.9,
+     294.2,
+     165.8
+    ],
+    "min_clearance_mm": 24.0,
+    "worst": "upper_arm vs battery hatch",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 24.0
+   }
+  },
+  {
+   "name": "confirm_elbow",
+   "say": "Only the elbow bends a little; the top part should tip FORWARD, away from the robot.",
+   "us": {
+    "base": 2080,
+    "shoulder": 1600,
+    "elbow": 2550,
+    "wrist": 800,
+    "wrist_roll": 850,
+    "gripper": 775
+   },
+   "bottle": false,
+   "duration_ms": 800,
+   "check": {
+    "tip": [
+     -28.8,
+     305.2,
+     253.5
+    ],
+    "min_clearance_mm": 24.0,
+    "worst": "upper_arm vs battery hatch",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 24.0
+   }
+  },
+  {
+   "name": "confirm_roll",
+   "say": "Only the claw turns a little clockwise. Check: at the start the jaws opened left-right.",
+   "us": {
+    "base": 2080,
+    "shoulder": 1600,
+    "elbow": 2550,
+    "wrist": 800,
+    "wrist_roll": 1000,
+    "gripper": 775
+   },
+   "bottle": false,
+   "duration_ms": 800,
+   "check": {
+    "tip": [
+     -28.8,
+     305.2,
+     253.5
+    ],
+    "min_clearance_mm": 24.0,
+    "worst": "upper_arm vs battery hatch",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 24.0
+   }
+  },
+  {
+   "name": "confirm_jaws",
+   "say": "The jaws close. Check they meet without buzzing.",
+   "us": {
+    "base": 2080,
+    "shoulder": 1600,
+    "elbow": 2550,
+    "wrist": 800,
+    "wrist_roll": 1000,
+    "gripper": 1250
+   },
+   "bottle": false,
+   "duration_ms": 1500,
+   "check": {
+    "tip": [
+     -28.8,
+     305.2,
+     253.5
+    ],
+    "min_clearance_mm": 24.0,
+    "worst": "upper_arm vs battery hatch",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 24.0
+   }
+  },
+  {
+   "name": "confirm_open",
+   "say": "The jaws open and the claw turns back.",
+   "us": {
+    "base": 2080,
+    "shoulder": 1600,
+    "elbow": 2550,
+    "wrist": 800,
+    "wrist_roll": 850,
+    "gripper": 500
+   },
+   "bottle": false,
+   "duration_ms": 1700,
+   "check": {
+    "tip": [
+     -28.8,
+     305.2,
+     253.5
+    ],
+    "min_clearance_mm": 24.0,
+    "worst": "upper_arm vs battery hatch",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 24.0
+   }
+  },
+  {
+   "name": "dry_ready",
+   "say": "Rest (balanced pose, folded back), start of the pre-grab. Ramp 1400 -> 2300 ms (2026-11-27): it now starts from the retracted drive rest (elbow ~90 deg away), 1400 ms would peak ~96 deg/s; same pulses.",
+   "us": {
+    "base": 2080,
+    "shoulder": 1600,
+    "elbow": 2700,
+    "wrist": 650,
+    "wrist_roll": 850,
+    "gripper": 775
+   },
+   "bottle": false,
+   "held": false,
+   "duration_ms": 2300,
+   "check": {
+    "tip": [
+     -19.6,
+     252.9,
+     135.2
+    ],
+    "min_clearance_mm": 24.0,
+    "worst": "upper_arm vs battery hatch",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 23.0
+   }
+  },
+  {
+   "name": "dry_rise",
+   "say": "Claw up and forward above the stand, jaws open (way point from rest).",
+   "us": {
+    "base": 1988,
+    "shoulder": 1467,
+    "elbow": 2555,
+    "wrist": 1218,
+    "wrist_roll": 850,
+    "gripper": 500
+   },
+   "bottle": false,
+   "held": false,
+   "duration_ms": 3600,
+   "check": {
+    "tip": [
+     -1.3,
+     362.8,
+     338.4
+    ],
+    "min_clearance_mm": 24.2,
+    "worst": "upper_arm vs battery hatch (on the way)",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 24.2
+   }
+  },
+  {
+   "name": "dry_reach",
+   "say": "Jaws open, claw 90 deg from up, grip point 278 mm high (65 up the bottle), 364 mm ahead of the axle; the robot then drives in 80 mm.",
+   "us": {
+    "base": 1985,
+    "shoulder": 1337,
+    "elbow": 2684,
+    "wrist": 1486,
+    "wrist_roll": 850,
+    "gripper": 500
+   },
+   "bottle": false,
+   "held": false,
+   "duration_ms": 1700,
+   "check": {
+    "tip": [
+     -1.0,
+     402.9,
+     278.0
+    ],
+    "min_clearance_mm": 25.0,
+    "worst": "upper_arm vs battery hatch",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 25.0
+   }
+  },
+  {
+   "name": "dry_close",
+   "say": "Jaws close to 1100 us on the bottle.",
+   "us": {
+    "base": 1985,
+    "shoulder": 1337,
+    "elbow": 2684,
+    "wrist": 1486,
+    "wrist_roll": 850,
+    "gripper": 1100
+   },
+   "bottle": false,
+   "held": false,
+   "duration_ms": 1700,
+   "check": {
+    "tip": [
+     -1.0,
+     402.9,
+     278.0
+    ],
+    "min_clearance_mm": 25.0,
+    "worst": "upper_arm vs battery hatch",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 25.0
+   }
+  },
+  {
+   "name": "dry_lift",
+   "say": "Lift the bottle 40 mm off the stand.",
+   "us": {
+    "base": 1985,
+    "shoulder": 1299,
+    "elbow": 2519,
+    "wrist": 1319,
+    "wrist_roll": 850,
+    "gripper": 1100
+   },
+   "bottle": false,
+   "held": false,
+   "duration_ms": 1400,
+   "check": {
+    "tip": [
+     -1.0,
+     403.1,
+     317.6
+    ],
+    "min_clearance_mm": 25.0,
+    "worst": "upper_arm vs battery hatch",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 25.0
+   }
+  },
+  {
+   "name": "dry_carry",
+   "say": "Carry (2026-11-27, retracted so nothing passes the nose): same arm as the drive rest, jaws at grip_us 1100; bottle tilted ~7 deg, bottle front ~169 / claw front ~190 mm ahead of the axle (nose 215). Was 1970/1585/2407/937 (bottle front 275, claw 302): kept as bottle_carry_20261126.",
+   "us": {
+    "base": 1970,
+    "shoulder": 1600,
+    "elbow": 2050,
+    "wrist": 550,
+    "wrist_roll": 850,
+    "gripper": 1100
+   },
+   "bottle": false,
+   "held": false,
+   "duration_ms": 2500,
+   "check": {
+    "tip": [
+     6.0,
+     182.0,
+     400.7
+    ],
+    "min_clearance_mm": 24.6,
+    "worst": "upper_arm vs battery hatch",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 24.6
+   }
+  },
+  {
+   "name": "dry_lower_carry",
+   "say": "Back to just above the stand / drop spot.",
+   "us": {
+    "base": 1985,
+    "shoulder": 1299,
+    "elbow": 2519,
+    "wrist": 1319,
+    "wrist_roll": 850,
+    "gripper": 1100
+   },
+   "bottle": false,
+   "held": false,
+   "duration_ms": 2500,
+   "check": {
+    "tip": [
+     -1.0,
+     403.1,
+     317.6
+    ],
+    "min_clearance_mm": 24.8,
+    "worst": "upper_arm vs battery hatch (on the way)",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 24.8
+   }
+  },
+  {
+   "name": "dry_set_down",
+   "say": "Bottle set down.",
+   "us": {
+    "base": 1985,
+    "shoulder": 1337,
+    "elbow": 2684,
+    "wrist": 1486,
+    "wrist_roll": 850,
+    "gripper": 1100
+   },
+   "bottle": false,
+   "held": false,
+   "duration_ms": 1400,
+   "check": {
+    "tip": [
+     -1.0,
+     402.9,
+     278.0
+    ],
+    "min_clearance_mm": 25.0,
+    "worst": "upper_arm vs battery hatch",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 25.0
+   }
+  },
+  {
+   "name": "dry_open",
+   "say": "Jaws open.",
+   "us": {
+    "base": 1985,
+    "shoulder": 1337,
+    "elbow": 2684,
+    "wrist": 1486,
+    "wrist_roll": 850,
+    "gripper": 500
+   },
+   "bottle": false,
+   "held": false,
+   "duration_ms": 1700,
+   "check": {
+    "tip": [
+     -1.0,
+     402.9,
+     278.0
+    ],
+    "min_clearance_mm": 25.0,
+    "worst": "upper_arm vs battery hatch",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 25.0
+   }
+  },
+  {
+   "name": "dry_back_off",
+   "say": "Robot backs off with the jaws open.",
+   "us": {
+    "base": 1985,
+    "shoulder": 1337,
+    "elbow": 2684,
+    "wrist": 1486,
+    "wrist_roll": 850,
+    "gripper": 500
+   },
+   "bottle": false,
+   "held": false,
+   "duration_ms": 1400,
+   "check": {
+    "tip": [
+     -1.0,
+     402.9,
+     278.0
+    ],
+    "min_clearance_mm": 25.0,
+    "worst": "upper_arm vs battery hatch",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 25.0
+   }
+  },
+  {
+   "name": "dry_rise_end",
+   "say": "Back up over the stand (way point).",
+   "us": {
+    "base": 1988,
+    "shoulder": 1467,
+    "elbow": 2555,
+    "wrist": 1218,
+    "wrist_roll": 850,
+    "gripper": 500
+   },
+   "bottle": false,
+   "held": false,
+   "duration_ms": 1700,
+   "check": {
+    "tip": [
+     -1.3,
+     362.8,
+     338.4
+    ],
+    "min_clearance_mm": 25.0,
+    "worst": "upper_arm vs battery hatch",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 25.0
+   }
+  },
+  {
+   "name": "dry_ready_end",
+   "say": "Back to rest (balanced pose).",
+   "us": {
+    "base": 2080,
+    "shoulder": 1600,
+    "elbow": 2700,
+    "wrist": 650,
+    "wrist_roll": 850,
+    "gripper": 775
+   },
+   "bottle": false,
+   "held": false,
+   "duration_ms": 3600,
+   "check": {
+    "tip": [
+     -19.6,
+     252.9,
+     135.2
+    ],
+    "min_clearance_mm": 24.0,
+    "worst": "upper_arm vs battery hatch",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 23.0
+   }
+  },
+  {
+   "name": "dry_floor_start",
+   "say": "Anchor = the carry pose the floor set-down starts from (never sent; armgeo checks the carry -> floor_lower ramp from here). = bottle_carry (2026-11-27 retracted).",
+   "us": {
+    "base": 1970,
+    "shoulder": 1600,
+    "elbow": 2050,
+    "wrist": 550,
+    "wrist_roll": 850,
+    "gripper": 1100
+   },
+   "bottle": false,
+   "held": false,
+   "duration_ms": 2300,
+   "check": {
+    "tip": [
+     6.0,
+     182.0,
+     400.7
+    ],
+    "min_clearance_mm": 24.1,
+    "worst": "upper_arm vs battery hatch (on the way)",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 24.1
+   }
+  },
+  {
+   "name": "dry_floor_lower",
+   "say": "Floor set-down: bottle upright in front of the robot, claw level, firm grip (bottom 202 mm above the floor).",
+   "us": {
+    "base": 1984,
+    "shoulder": 1300,
+    "elbow": 2694,
+    "wrist": 1530,
+    "wrist_roll": 850,
+    "gripper": 1100
+   },
+   "bottle": false,
+   "held": false,
+   "duration_ms": 3800,
+   "check": {
+    "tip": [
+     -0.7,
+     409.0,
+     267.0
+    ],
+    "min_clearance_mm": 24.8,
+    "worst": "upper_arm vs battery hatch (on the way)",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 24.8
+   }
+  },
+  {
+   "name": "dry_floor_ease",
+   "say": "Jaws ease to 950 us: the bottle can swing on the line between the two finger contacts and hangs plumb.",
+   "us": {
+    "base": 1984,
+    "shoulder": 1300,
+    "elbow": 2694,
+    "wrist": 1530,
+    "wrist_roll": 850,
+    "gripper": 950
+   },
+   "bottle": false,
+   "held": false,
+   "duration_ms": 2500,
+   "check": {
+    "tip": [
+     -0.7,
+     409.0,
+     267.0
+    ],
+    "min_clearance_mm": 25.0,
+    "worst": "upper_arm vs battery hatch",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 25.0
+   }
+  },
+  {
+   "name": "dry_floor_tip",
+   "say": "Claw turns to 105 deg about the grip point, slowly; the bottle keeps hanging plumb (bottom 202 mm up).",
+   "us": {
+    "base": 1984,
+    "shoulder": 1303,
+    "elbow": 2576,
+    "wrist": 1253,
+    "wrist_roll": 850,
+    "gripper": 950
+   },
+   "bottle": false,
+   "held": false,
+   "duration_ms": 3200,
+   "check": {
+    "tip": [
+     -0.6,
+     407.6,
+     256.7
+    ],
+    "min_clearance_mm": 25.0,
+    "worst": "upper_arm vs battery hatch",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 25.0
+   }
+  },
+  {
+   "name": "dry_floor_above",
+   "say": "Claw at 105 deg, plumb bottle bottom 181 mm above the floor, 375 mm ahead of the axle.",
+   "us": {
+    "base": 1984,
+    "shoulder": 1288,
+    "elbow": 2636,
+    "wrist": 1339,
+    "wrist_roll": 850,
+    "gripper": 950
+   },
+   "bottle": false,
+   "held": false,
+   "duration_ms": 2500,
+   "check": {
+    "tip": [
+     -0.7,
+     412.7,
+     235.9
+    ],
+    "min_clearance_mm": 25.0,
+    "worst": "upper_arm vs battery hatch",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 25.0
+   }
+  },
+  {
+   "name": "dry_floor_touch",
+   "say": "Straight down to the lowest safe hang: plumb bottle bottom 161 mm above the floor (lower is out of reach inside the shoulder-load, joint and clearance limits).",
+   "us": {
+    "base": 1984,
+    "shoulder": 1282,
+    "elbow": 2699,
+    "wrist": 1420,
+    "wrist_roll": 850,
+    "gripper": 950
+   },
+   "bottle": false,
+   "held": false,
+   "duration_ms": 2500,
+   "check": {
+    "tip": [
+     -0.7,
+     412.7,
+     215.9
+    ],
+    "min_clearance_mm": 25.0,
+    "worst": "upper_arm vs battery hatch",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 25.0
+   }
+  },
+  {
+   "name": "dry_floor_open",
+   "say": "Jaws open: the plumb bottle drops 161 mm and stands.",
+   "us": {
+    "base": 1984,
+    "shoulder": 1282,
+    "elbow": 2699,
+    "wrist": 1420,
+    "wrist_roll": 850,
+    "gripper": 500
+   },
+   "bottle": false,
+   "held": false,
+   "duration_ms": 1700,
+   "check": {
+    "tip": [
+     -0.7,
+     412.7,
+     215.9
+    ],
+    "min_clearance_mm": 25.0,
+    "worst": "upper_arm vs battery hatch",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 25.0
+   }
+  },
+  {
+   "name": "dry_floor_rise",
+   "say": "Claw straight up, the open jaws slide up off the bottle's top.",
+   "us": {
+    "base": 1984,
+    "shoulder": 1175,
+    "elbow": 2327,
+    "wrist": 1064,
+    "wrist_roll": 850,
+    "gripper": 500
+   },
+   "bottle": false,
+   "held": false,
+   "duration_ms": 2900,
+   "check": {
+    "tip": [
+     -0.7,
+     412.7,
+     295.9
+    ],
+    "min_clearance_mm": 25.0,
+    "worst": "upper_arm vs battery hatch",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 25.0
+   }
+  },
+  {
+   "name": "dry_floor_ready_end",
+   "say": "Back to rest (balanced pose).",
+   "us": {
+    "base": 2080,
+    "shoulder": 1600,
+    "elbow": 2700,
+    "wrist": 650,
+    "wrist_roll": 850,
+    "gripper": 775
+   },
+   "bottle": false,
+   "held": false,
+   "duration_ms": 2900,
+   "check": {
+    "tip": [
+     -19.6,
+     252.9,
+     135.2
+    ],
+    "min_clearance_mm": 24.0,
+    "worst": "upper_arm vs battery hatch",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 23.0
+   }
+  },
+  {
+   "name": "dry_floor_drop_start",
+   "say": "Anchor = bottle_floor_lower (upright set-down starts there; never sent).",
+   "us": {
+    "base": 1984,
+    "shoulder": 1300,
+    "elbow": 2694,
+    "wrist": 1530,
+    "wrist_roll": 850,
+    "gripper": 1100
+   },
+   "bottle": false,
+   "held": false,
+   "duration_ms": 5600,
+   "check": {
+    "tip": [
+     -0.7,
+     409.0,
+     267.0
+    ],
+    "min_clearance_mm": 24.3,
+    "worst": "upper_arm vs battery hatch (on the way)",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 24.3
+   }
+  },
+  {
+   "name": "dry_floor_drop_open",
+   "say": "Upright set-down: jaws open slowly at the lowest safe upright hold; the bottle drops ~202 mm (model bottle; the 130 mm practice object ~35 mm more).",
+   "us": {
+    "base": 1984,
+    "shoulder": 1300,
+    "elbow": 2694,
+    "wrist": 1530,
+    "wrist_roll": 850,
+    "gripper": 500
+   },
+   "bottle": false,
+   "held": false,
+   "duration_ms": 2500,
+   "check": {
+    "tip": [
+     -0.7,
+     409.0,
+     267.0
+    ],
+    "min_clearance_mm": 25.0,
+    "worst": "upper_arm vs battery hatch",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 25.0
+   }
+  },
+  {
+   "name": "dry_floor_drop_rise",
+   "say": "Claw straight up, jaws open.",
+   "us": {
+    "base": 1984,
+    "shoulder": 1167,
+    "elbow": 2297,
+    "wrist": 1167,
+    "wrist_roll": 850,
+    "gripper": 500
+   },
+   "bottle": false,
+   "held": false,
+   "duration_ms": 3100,
+   "check": {
+    "tip": [
+     -0.7,
+     408.9,
+     347.2
+    ],
+    "min_clearance_mm": 25.0,
+    "worst": "upper_arm vs battery hatch",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 25.0
+   }
+  },
+  {
+   "name": "dry_floor_drop_ready_end",
+   "say": "Back to rest (balanced pose).",
+   "us": {
+    "base": 2080,
+    "shoulder": 1600,
+    "elbow": 2700,
+    "wrist": 650,
+    "wrist_roll": 850,
+    "gripper": 775
+   },
+   "bottle": false,
+   "held": false,
+   "duration_ms": 3300,
+   "check": {
+    "tip": [
+     -19.6,
+     252.9,
+     135.2
+    ],
+    "min_clearance_mm": 24.0,
+    "worst": "upper_arm vs battery hatch",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 23.0
+   }
+  },
+  {
+   "name": "bottle_ready",
+   "say": "Rest (balanced pose, folded back), start of the pre-grab. Ramp 1400 -> 2300 ms (2026-11-27): it now starts from the retracted drive rest (elbow ~90 deg away), 1400 ms would peak ~96 deg/s; same pulses.",
+   "us": {
+    "base": 2080,
+    "shoulder": 1600,
+    "elbow": 2700,
+    "wrist": 650,
+    "wrist_roll": 850,
+    "gripper": 775
+   },
+   "bottle": true,
+   "held": false,
+   "duration_ms": 2300,
+   "check": {
+    "tip": [
+     -19.6,
+     252.9,
+     135.2
+    ],
+    "min_clearance_mm": 24.0,
+    "worst": "upper_arm vs battery hatch",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 23.0
+   }
+  },
+  {
+   "name": "bottle_rise",
+   "say": "Claw up and forward above the stand, jaws open (way point from rest).",
+   "us": {
+    "base": 1988,
+    "shoulder": 1467,
+    "elbow": 2555,
+    "wrist": 1218,
+    "wrist_roll": 850,
+    "gripper": 500
+   },
+   "bottle": true,
+   "held": false,
+   "duration_ms": 3600,
+   "check": {
+    "tip": [
+     -1.3,
+     362.8,
+     338.4
+    ],
+    "min_clearance_mm": 24.2,
+    "worst": "upper_arm vs battery hatch (on the way)",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 24.2
+   }
+  },
+  {
+   "name": "bottle_reach",
+   "say": "Jaws open, claw 90 deg from up, grip point 278 mm high (65 up the bottle), 364 mm ahead of the axle; the robot then drives in 80 mm.",
+   "us": {
+    "base": 1985,
+    "shoulder": 1337,
+    "elbow": 2684,
+    "wrist": 1486,
+    "wrist_roll": 850,
+    "gripper": 500
+   },
+   "bottle": true,
+   "held": false,
+   "duration_ms": 1700,
+   "check": {
+    "tip": [
+     -1.0,
+     402.9,
+     278.0
+    ],
+    "min_clearance_mm": 25.0,
+    "worst": "upper_arm vs battery hatch",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 25.0
+   }
+  },
+  {
+   "name": "bottle_close",
+   "say": "Jaws close to 1100 us on the bottle.",
+   "us": {
+    "base": 1985,
+    "shoulder": 1337,
+    "elbow": 2684,
+    "wrist": 1486,
+    "wrist_roll": 850,
+    "gripper": 1100
+   },
+   "bottle": true,
+   "held": false,
+   "duration_ms": 1700,
+   "check": {
+    "tip": [
+     -1.0,
+     402.9,
+     278.0
+    ],
+    "min_clearance_mm": 25.0,
+    "worst": "upper_arm vs battery hatch",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 25.0
+   }
+  },
+  {
+   "name": "bottle_lift",
+   "say": "Lift the bottle 40 mm off the stand.",
+   "us": {
+    "base": 1985,
+    "shoulder": 1299,
+    "elbow": 2519,
+    "wrist": 1319,
+    "wrist_roll": 850,
+    "gripper": 1100
+   },
+   "bottle": true,
+   "held": true,
+   "duration_ms": 1400,
+   "check": {
+    "tip": [
+     -1.0,
+     403.1,
+     317.6
+    ],
+    "min_clearance_mm": 25.0,
+    "worst": "upper_arm vs battery hatch",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 25.0
+   }
+  },
+  {
+   "name": "bottle_carry",
+   "say": "Carry (2026-11-27, retracted so nothing passes the nose): same arm as the drive rest, jaws at grip_us 1100; bottle tilted ~7 deg, bottle front ~169 / claw front ~190 mm ahead of the axle (nose 215). Was 1970/1585/2407/937 (bottle front 275, claw 302): kept as bottle_carry_20261126.",
+   "us": {
+    "base": 1970,
+    "shoulder": 1600,
+    "elbow": 2050,
+    "wrist": 550,
+    "wrist_roll": 850,
+    "gripper": 1100
+   },
+   "bottle": true,
+   "held": true,
+   "duration_ms": 2500,
+   "check": {
+    "tip": [
+     6.0,
+     182.0,
+     400.7
+    ],
+    "min_clearance_mm": 24.6,
+    "worst": "upper_arm vs battery hatch",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 24.6
+   }
+  },
+  {
+   "name": "bottle_lower_carry",
+   "say": "Back to just above the stand / drop spot.",
+   "us": {
+    "base": 1985,
+    "shoulder": 1299,
+    "elbow": 2519,
+    "wrist": 1319,
+    "wrist_roll": 850,
+    "gripper": 1100
+   },
+   "bottle": true,
+   "held": true,
+   "duration_ms": 2500,
+   "check": {
+    "tip": [
+     -1.0,
+     403.1,
+     317.6
+    ],
+    "min_clearance_mm": 24.8,
+    "worst": "upper_arm vs battery hatch (on the way)",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 24.8
+   }
+  },
+  {
+   "name": "bottle_set_down",
+   "say": "Bottle set down.",
+   "us": {
+    "base": 1985,
+    "shoulder": 1337,
+    "elbow": 2684,
+    "wrist": 1486,
+    "wrist_roll": 850,
+    "gripper": 1100
+   },
+   "bottle": true,
+   "held": false,
+   "duration_ms": 1400,
+   "check": {
+    "tip": [
+     -1.0,
+     402.9,
+     278.0
+    ],
+    "min_clearance_mm": 25.0,
+    "worst": "upper_arm vs battery hatch",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 25.0
+   }
+  },
+  {
+   "name": "bottle_open",
+   "say": "Jaws open.",
+   "us": {
+    "base": 1985,
+    "shoulder": 1337,
+    "elbow": 2684,
+    "wrist": 1486,
+    "wrist_roll": 850,
+    "gripper": 500
+   },
+   "bottle": true,
+   "held": false,
+   "duration_ms": 1700,
+   "check": {
+    "tip": [
+     -1.0,
+     402.9,
+     278.0
+    ],
+    "min_clearance_mm": 25.0,
+    "worst": "upper_arm vs battery hatch",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 25.0
+   }
+  },
+  {
+   "name": "bottle_back_off",
+   "say": "Robot backs off with the jaws open.",
+   "us": {
+    "base": 1985,
+    "shoulder": 1337,
+    "elbow": 2684,
+    "wrist": 1486,
+    "wrist_roll": 850,
+    "gripper": 500
+   },
+   "bottle": true,
+   "held": false,
+   "duration_ms": 1400,
+   "check": {
+    "tip": [
+     -1.0,
+     402.9,
+     278.0
+    ],
+    "min_clearance_mm": 25.0,
+    "worst": "upper_arm vs battery hatch",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 25.0
+   }
+  },
+  {
+   "name": "bottle_rise_end",
+   "say": "Back up over the stand (way point).",
+   "us": {
+    "base": 1988,
+    "shoulder": 1467,
+    "elbow": 2555,
+    "wrist": 1218,
+    "wrist_roll": 850,
+    "gripper": 500
+   },
+   "bottle": true,
+   "held": false,
+   "duration_ms": 1700,
+   "check": {
+    "tip": [
+     -1.3,
+     362.8,
+     338.4
+    ],
+    "min_clearance_mm": 25.0,
+    "worst": "upper_arm vs battery hatch",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 25.0
+   }
+  },
+  {
+   "name": "bottle_ready_end",
+   "say": "Back to rest (balanced pose).",
+   "us": {
+    "base": 2080,
+    "shoulder": 1600,
+    "elbow": 2700,
+    "wrist": 650,
+    "wrist_roll": 850,
+    "gripper": 775
+   },
+   "bottle": true,
+   "held": false,
+   "duration_ms": 3600,
+   "check": {
+    "tip": [
+     -19.6,
+     252.9,
+     135.2
+    ],
+    "min_clearance_mm": 24.0,
+    "worst": "upper_arm vs battery hatch",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 23.0
+   }
+  },
+  {
+   "name": "bottle_floor_start",
+   "say": "Anchor = the carry pose the floor set-down starts from (never sent; armgeo checks the carry -> floor_lower ramp from here). = bottle_carry (2026-11-27 retracted).",
+   "us": {
+    "base": 1970,
+    "shoulder": 1600,
+    "elbow": 2050,
+    "wrist": 550,
+    "wrist_roll": 850,
+    "gripper": 1100
+   },
+   "bottle": true,
+   "held": false,
+   "duration_ms": 2300,
+   "check": {
+    "tip": [
+     6.0,
+     182.0,
+     400.7
+    ],
+    "min_clearance_mm": 24.1,
+    "worst": "upper_arm vs battery hatch (on the way)",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 24.1
+   }
+  },
+  {
+   "name": "bottle_floor_lower",
+   "say": "Floor set-down: bottle upright in front of the robot, claw level, firm grip (bottom 202 mm above the floor).",
+   "us": {
+    "base": 1984,
+    "shoulder": 1300,
+    "elbow": 2694,
+    "wrist": 1530,
+    "wrist_roll": 850,
+    "gripper": 1100
+   },
+   "bottle": true,
+   "held": true,
+   "duration_ms": 3800,
+   "check": {
+    "tip": [
+     -0.7,
+     409.0,
+     267.0
+    ],
+    "min_clearance_mm": 24.8,
+    "worst": "upper_arm vs battery hatch (on the way)",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 24.8
+   }
+  },
+  {
+   "name": "bottle_floor_ease",
+   "say": "Jaws ease to 950 us: the bottle can swing on the line between the two finger contacts and hangs plumb.",
+   "us": {
+    "base": 1984,
+    "shoulder": 1300,
+    "elbow": 2694,
+    "wrist": 1530,
+    "wrist_roll": 850,
+    "gripper": 950
+   },
+   "bottle": true,
+   "held": true,
+   "duration_ms": 2500,
+   "hang": true,
+   "check": {
+    "tip": [
+     -0.7,
+     409.0,
+     267.0
+    ],
+    "min_clearance_mm": 25.0,
+    "worst": "upper_arm vs battery hatch",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 25.0
+   }
+  },
+  {
+   "name": "bottle_floor_tip",
+   "say": "Claw turns to 105 deg about the grip point, slowly; the bottle keeps hanging plumb (bottom 202 mm up).",
+   "us": {
+    "base": 1984,
+    "shoulder": 1303,
+    "elbow": 2576,
+    "wrist": 1253,
+    "wrist_roll": 850,
+    "gripper": 950
+   },
+   "bottle": true,
+   "held": true,
+   "duration_ms": 3200,
+   "hang": true,
+   "check": {
+    "tip": [
+     -0.6,
+     407.6,
+     256.7
+    ],
+    "min_clearance_mm": 25.0,
+    "worst": "upper_arm vs battery hatch",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 25.0
+   }
+  },
+  {
+   "name": "bottle_floor_above",
+   "say": "Claw at 105 deg, plumb bottle bottom 181 mm above the floor, 375 mm ahead of the axle.",
+   "us": {
+    "base": 1984,
+    "shoulder": 1288,
+    "elbow": 2636,
+    "wrist": 1339,
+    "wrist_roll": 850,
+    "gripper": 950
+   },
+   "bottle": true,
+   "held": true,
+   "duration_ms": 2500,
+   "hang": true,
+   "check": {
+    "tip": [
+     -0.7,
+     412.7,
+     235.9
+    ],
+    "min_clearance_mm": 25.0,
+    "worst": "upper_arm vs battery hatch",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 25.0
+   }
+  },
+  {
+   "name": "bottle_floor_touch",
+   "say": "Straight down to the lowest safe hang: plumb bottle bottom 161 mm above the floor (lower is out of reach inside the shoulder-load, joint and clearance limits).",
+   "us": {
+    "base": 1984,
+    "shoulder": 1282,
+    "elbow": 2699,
+    "wrist": 1420,
+    "wrist_roll": 850,
+    "gripper": 950
+   },
+   "bottle": true,
+   "held": true,
+   "duration_ms": 2500,
+   "hang": true,
+   "touch": true,
+   "check": {
+    "tip": [
+     -0.7,
+     412.7,
+     215.9
+    ],
+    "min_clearance_mm": 25.0,
+    "worst": "upper_arm vs battery hatch",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 25.0
+   }
+  },
+  {
+   "name": "bottle_floor_open",
+   "say": "Jaws open: the plumb bottle drops 161 mm and stands.",
+   "us": {
+    "base": 1984,
+    "shoulder": 1282,
+    "elbow": 2699,
+    "wrist": 1420,
+    "wrist_roll": 850,
+    "gripper": 500
+   },
+   "bottle": true,
+   "held": false,
+   "duration_ms": 1700,
+   "standing_xy": [
+    0.1,
+    374.9
+   ],
+   "check": {
+    "tip": [
+     -0.7,
+     412.7,
+     215.9
+    ],
+    "min_clearance_mm": 25.0,
+    "worst": "upper_arm vs battery hatch",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 25.0
+   }
+  },
+  {
+   "name": "bottle_floor_rise",
+   "say": "Claw straight up, the open jaws slide up off the bottle's top.",
+   "us": {
+    "base": 1984,
+    "shoulder": 1175,
+    "elbow": 2327,
+    "wrist": 1064,
+    "wrist_roll": 850,
+    "gripper": 500
+   },
+   "bottle": true,
+   "held": false,
+   "duration_ms": 2900,
+   "standing_xy": [
+    0.1,
+    374.9
+   ],
+   "check": {
+    "tip": [
+     -0.7,
+     412.7,
+     295.9
+    ],
+    "min_clearance_mm": 25.0,
+    "worst": "upper_arm vs battery hatch",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 25.0
+   }
+  },
+  {
+   "name": "bottle_floor_ready_end",
+   "say": "Back to rest (balanced pose).",
+   "us": {
+    "base": 2080,
+    "shoulder": 1600,
+    "elbow": 2700,
+    "wrist": 650,
+    "wrist_roll": 850,
+    "gripper": 775
+   },
+   "bottle": true,
+   "held": false,
+   "duration_ms": 2900,
+   "standing_xy": [
+    0.1,
+    374.9
+   ],
+   "check": {
+    "tip": [
+     -19.6,
+     252.9,
+     135.2
+    ],
+    "min_clearance_mm": 24.0,
+    "worst": "upper_arm vs battery hatch",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 23.0
+   }
+  },
+  {
+   "name": "bottle_floor_drop_start",
+   "say": "Anchor = bottle_floor_lower (upright set-down starts there; never sent).",
+   "us": {
+    "base": 1984,
+    "shoulder": 1300,
+    "elbow": 2694,
+    "wrist": 1530,
+    "wrist_roll": 850,
+    "gripper": 1100
+   },
+   "bottle": true,
+   "held": false,
+   "duration_ms": 5600,
+   "check": {
+    "tip": [
+     -0.7,
+     409.0,
+     267.0
+    ],
+    "min_clearance_mm": 24.3,
+    "worst": "upper_arm vs battery hatch (on the way)",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 24.3
+   }
+  },
+  {
+   "name": "bottle_floor_drop_open",
+   "say": "Upright set-down: jaws open slowly at the lowest safe upright hold; the bottle drops ~202 mm (model bottle; the 130 mm practice object ~35 mm more).",
+   "us": {
+    "base": 1984,
+    "shoulder": 1300,
+    "elbow": 2694,
+    "wrist": 1530,
+    "wrist_roll": 850,
+    "gripper": 500
+   },
+   "bottle": true,
+   "held": false,
+   "duration_ms": 2500,
+   "check": {
+    "tip": [
+     -0.7,
+     409.0,
+     267.0
+    ],
+    "min_clearance_mm": 25.0,
+    "worst": "upper_arm vs battery hatch",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 25.0
+   }
+  },
+  {
+   "name": "bottle_floor_drop_rise",
+   "say": "Claw straight up, jaws open.",
+   "us": {
+    "base": 1984,
+    "shoulder": 1167,
+    "elbow": 2297,
+    "wrist": 1167,
+    "wrist_roll": 850,
+    "gripper": 500
+   },
+   "bottle": true,
+   "held": false,
+   "duration_ms": 3100,
+   "check": {
+    "tip": [
+     -0.7,
+     408.9,
+     347.2
+    ],
+    "min_clearance_mm": 25.0,
+    "worst": "upper_arm vs battery hatch",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 25.0
+   }
+  },
+  {
+   "name": "bottle_floor_drop_ready_end",
+   "say": "Back to rest (balanced pose).",
+   "us": {
+    "base": 2080,
+    "shoulder": 1600,
+    "elbow": 2700,
+    "wrist": 650,
+    "wrist_roll": 850,
+    "gripper": 775
+   },
+   "bottle": true,
+   "held": false,
+   "duration_ms": 3300,
+   "check": {
+    "tip": [
+     -19.6,
+     252.9,
+     135.2
+    ],
+    "min_clearance_mm": 24.0,
+    "worst": "upper_arm vs battery hatch",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 23.0
+   }
+  },
+  {
+   "name": "bottle_carry_20261126",
+   "say": "OLD carry (until 2026-11-27, claw ~87 mm past the nose): Carry: bottle pulled in to y 255 (balanced pose unsafe with the bottle held).",
+   "us": {
+    "base": 1970,
+    "shoulder": 1585,
+    "elbow": 2407,
+    "wrist": 937,
+    "wrist_roll": 850,
+    "gripper": 1100
+   },
+   "bottle": true,
+   "held": true,
+   "duration_ms": 2500,
+   "check": {
+    "tip": [
+     6.0,
+     293.8,
+     378.5
+    ],
+    "min_clearance_mm": 24.1,
+    "worst": "upper_arm vs battery hatch (on the way)",
+    "self_min_mm": 9.9,
+    "safe": true,
+    "min_clearance_all_variants_mm": 24.1
+   }
+  }
+ ],
+ "self_pair_clearance": [
+  {
+   "a": "forearm",
+   "b": "claw",
+   "clearance_mm": 0,
+   "why": "separated only by the short cranked wrist; any contact needs a wrist fold past the servo's travel"
+  }
+ ],
+ "alternatives": [
+  {
+   "name": "forearm 136 (fit +2 sigma)",
+   "set": {
+    "wrist.origin": [
+     0,
+     0,
+     136
+    ]
+   }
+  },
+  {
+   "name": "forearm 111 (fit -2 sigma)",
+   "set": {
+    "wrist.origin": [
+     0,
+     0,
+     111
+    ]
+   }
+  }
+ ],
+ "plan": {
+  "tool": "armplan.py",
+  "sequence": "drive-in",
+  "stand_mm": 213,
+  "grip_z_mm": 278.0,
+  "grip_above_stand_mm": 65.0,
+  "claw_deg": 90,
+  "drive_in_mm": 80.0,
+  "lift_mm": 40.0,
+  "grip_us": 1100,
+  "stand_face_mm": 52.0,
+  "front_reading_at_grab_mm": 100.2,
+  "front_sees": "stand",
+  "carry": "bottle pulled in to y 255 (balanced pose unsafe with the bottle held)",
+  "joints": {
+   "base": {
+    "zero_us": 1970,
+    "sign": 1,
+    "origin": [
+     9.5,
+     106.25,
+     39
+    ]
+   },
+   "shoulder": {
+    "zero_us": 1332.5,
+    "sign": -1.09982,
+    "origin": [
+     -3.5,
+     1.5,
+     109.25
+    ]
+   },
+   "elbow": {
+    "zero_us": 2025,
+    "sign": 1.52665,
+    "origin": [
+     0,
+     0,
+     103
+    ]
+   },
+   "wrist": {
+    "zero_us": 1485.1,
+    "sign": -1.26454,
+    "origin": [
+     0,
+     0,
+     123.4
+    ]
+   },
+   "wrist_roll": {
+    "zero_us": 850,
+    "sign": 1,
+    "origin": [
+     0,
+     -27,
+     55.7
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,20 @@
+# Example /etc/robotd.toml. Every key is optional; these are the built-in defaults.
+# Print the effective settings with: robotd --print-config
+# (robot.toml = calibration/gains/run settings is a different file: config/robot.toml, --robot.)
+port = "/dev/esp32"
+baud = 921600
+heartbeat_ms = 100
+silent_ms = 1000
+hello_retry_ms = 1000
+reopen_min_ms = 200
+reopen_max_ms = 2000
+api_sock = "/run/robotd/api.sock"
+motor_timeout_ms = 500
+# "serial" (port above) or "tcp:HOST:PORT" (simulator's fake ESP32), also --link
+link = "serial"
+# robot_toml = "/opt/g5/config/robot.toml"   # default: search /opt/g5/config, $G5_ROBOT_TOML, repo config/
+# route_toml = "/opt/g5/config/route.toml"   # default: next to robot.toml
+run_dir = "/var/lib/g5/runs"                 # env G5_RUN_DIR overrides the default
+require_params = true                        # legs/drive only after every robot.toml param is acked
+params_ack_timeout_ms = 3000
+drive_ttl_ms = 300                           # teleop Drive ttl (client repeats at ~10 Hz)

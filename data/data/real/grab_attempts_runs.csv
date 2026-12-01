@@ -1,0 +1,24 @@
+# every run folder with a grab event; started includes deposit/floor-release macros (state started); dry = dry-run grabs
+run,mode,label,started,dry_started,done,other_end,other_states,reasons
+20261124-221250-manual,manual,grab,1,0,1,3,failed,"lift check miss after the retry: grab SKIPPED, continuing wi | scan aim Timeout (nothing within 464 mm) and no fresh camera | scan aim Timeout (nothin"
+20261126-175332-manual,manual,grab-dry,2,2,2,0,,
+20261126-180126-manual,manual,grab-dry,3,3,3,0,,
+20261126-180547-manual,manual,grab-dry,1,1,1,0,,
+20261126-181818-manual,manual,grab-dry,3,2,3,0,,
+20261126-190021-manual,manual,grab,4,0,4,1,failed,scan aim SensorLost (nothing within 488 mm) and no fresh cam
+20261126-204226-manual,manual,grab,7,0,7,5,failed,"retreat ended TooClose after only 0 mm: grab SKIPPED, contin | scan aim SensorLost (nothing within 488 mm) and no fresh cam | scan aim SensorLost (not"
+20261126-213346-manual,manual,grab,5,0,5,0,,
+20261126-214607-manual,manual,grab,2,0,2,0,,
+20261126-222313-manual,manual,grab,6,0,6,0,,
+20261126-223817-manual,manual,grab,1,0,1,0,,
+20261126-235341-manual,manual,grab-dry,1,1,1,0,,
+20261127-004402-manual,manual,grab-dry,1,1,1,0,,
+20261127-191345-manual,manual,grab,5,0,5,5,failed,scan aim SensorLost (nothing within 488 mm) and no fresh cam
+20261127-214713-manual,manual,grab,1,0,1,0,,
+20261127-221444-manual,manual,grab,3,0,3,0,,
+20261127-225546-assisted,assisted,,3,0,3,0,,
+20261127-230142-auto,auto,,1,0,1,0,,
+20261127-232445-auto,auto,,1,0,1,0,,
+20261127-232800-auto,auto,,1,0,1,0,,
+20261128-000350-auto,auto,,1,0,1,0,,
+20261128-001132-auto,auto,,1,0,1,0,,

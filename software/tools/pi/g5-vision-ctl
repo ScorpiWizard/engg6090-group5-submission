@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# Pi side: turn the camera/vision service on or off.
+# usage: g5-vision-ctl on | off | status
+#   on      tell robotd vision is wanted, then start g5-vision (opens the camera)
+#   off     tell robotd vision is off (camera closes at once), then stop g5-vision
+#   status  service state + robotd's vision flag
+set -euo pipefail
+sock="${G5_API_SOCK:-/run/robotd/api.sock}"
+api() { # send one JSON line to robotd, print the first reply line of type $2
+  python3 - "$sock" "$1" "$2" <<'PY'
+import json, socket, sys, time
+path, line, want = sys.argv[1:]
+s = socket.socket(socket.AF_UNIX); s.settimeout(2)
+try:
+    s.connect(path)
+except OSError as e:
+    print(f"robotd not reachable at {path}: {e}", file=sys.stderr); sys.exit(1)
+s.sendall(line.encode() + b"\n")
+buf, end = b"", time.monotonic() + 2
+while time.monotonic() < end:
+    try:
+        chunk = s.recv(4096)
+    except socket.timeout:
+        break
+    if not chunk:
+        break
+    buf += chunk
+    for l in buf.split(b"\n")[:-1]:
+        v = json.loads(l)
+        if v.get("t") == want:
+            print(json.dumps(v)); sys.exit(0)
+        if v.get("t") == "error":
+            print(v.get("msg"), file=sys.stderr); sys.exit(1)
+print("no reply from robotd", file=sys.stderr); sys.exit(1)
+PY
+}
+case "${1:-status}" in
+  on)
+    api '{"t":"vision","on":true}' vision
+    sudo -n systemctl start g5-vision
+    ;;
+  off)
+    api '{"t":"vision","on":false}' vision || true
+    sudo -n systemctl stop g5-vision
+    ;;
+  status) ;;
+  *) echo "usage: g5-vision-ctl on | off | status" >&2; exit 2 ;;
+esac
+printf 'g5-vision: %s (%s at boot)\n' "$(systemctl is-active g5-vision || true)" "$(systemctl is-enabled g5-vision 2>/dev/null || true)"
+api '{"t":"status"}' status | python3 -c 'import json,sys; s=json.load(sys.stdin); l=s.get("light") or {}; print("robotd: vision_on=%s mode=%s vision_lost=%s light=%s" % (s.get("vision_on"), s.get("mode"), s.get("vision_lost"), l.get("state")))' || true

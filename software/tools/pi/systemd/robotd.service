@@ -1,0 +1,34 @@
+# robotd: owns /dev/esp32 (ESP32 link) and serves /run/robotd/api.sock.
+# Installed by g5-install from /opt/g5/systemd/. Logs: journalctl -fu robotd
+[Unit]
+Description=G5 robot daemon (ESP32 link + local API)
+Documentation=file:///opt/g5/VERSION
+After=network.target
+# No BindsTo=dev-esp32.device: robotd waits for the port and reopens it on replug itself,
+# and keeps the API up while the ESP32 is unplugged.
+
+[Service]
+Type=simple
+User=robot
+Group=robot
+SupplementaryGroups=dialout
+RuntimeDirectory=robotd
+RuntimeDirectoryMode=0755
+# /var/lib/g5 (owned by robot): run recordings in /var/lib/g5/runs.
+StateDirectory=g5
+# Live calibration: /opt/g5/config/robot.toml (robotd params_save writes it, with backups).
+Environment=RUST_LOG=info
+# Optional settings file: /etc/robotd.toml (robotd --print-config shows the keys).
+ExecStart=/opt/g5/bin/robotd
+Restart=always
+RestartSec=1
+# Motors stop on the ESP32 watchdog (500 ms) if robotd dies; give it time to send Stop first.
+TimeoutStopSec=3
+Nice=-5
+MemoryMax=100M
+NoNewPrivileges=yes
+ProtectSystem=full
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

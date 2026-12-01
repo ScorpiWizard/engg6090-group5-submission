@@ -1,0 +1,51 @@
+item,model_or_part_number,quantity_bought,status,subsystem,role
+Raspberry Pi 3 Model B+,Raspberry Pi 3 Model B+,1,fitted,compute,"High-level computer: run logic, camera vision, dashboard. Powered through its micro-USB port. The CAD model shows a Pi 4 in its place."
+microSD card for the Raspberry Pi,not recorded,1,fitted,compute,Operating system and software for the Raspberry Pi
+ESP32-S3 development board,"Freenove ESP32-S3 WROOM (FNK0085), 16 MB flash",1,fitted,compute,"Real-time controller: motors, encoders, I2C sensors, servo driver. Linked to the Raspberry Pi over USB."
+Time-of-flight distance sensor,Adafruit 5396 (VL53L4CD),3,fitted,sensing,"Wall distance left, front and right; on I2C mux channels 3 (left), 1 (front) and 0 (right)"
+Colour sensor board,CJMCU-34725 (TCS34725),1,fitted,sensing,"Traffic-light colour, fused with the camera; on I2C mux channel 2, sits in the nose cowl"
+Camera,Raspberry Pi Camera Module 3 (standard lens),1,fitted,sensing,Traffic light and bottle detection; held by the camera mount v2 (radar dish)
+IMU (gyro and accelerometer),"SparkFun SEN-22398 (BMI270, Qwiic)",1,fitted,sensing,Heading for turns and straight driving
+4-channel I2C multiplexer,Adafruit 5664 (PCA9546),1,fitted,sensing,"Separates the three ToF sensors and the colour sensor, which share one I2C address"
+STEMMA QT / Qwiic 5-port hub,Adafruit 5625,1,fitted,sensing,"Splits I2C bus 0 (SDA GPIO 46, SCL GPIO 8) to the IMU, the multiplexer and the servo driver; which hub port the servo driver uses is not recorded"
+Geared DC motor with hall encoder,"SPG30E-20K (12 V, 20:1)",2,fitted,drive,Left and right drive wheels
+Dual DC motor driver,Cytron Maker MDD3A,1,fitted,drive,Drives both motors from the 12 V battery rail; left motor on output M2
+"Treaded drive wheel, 2.75 in",Du-Bro 275T,2,fitted,drive,"Drive wheels, fitted on the printed hubs"
+"Swivel caster, 4-hole top plate",not recorded (kit part),1,fitted,drive,"Front support wheel, on the printed caster saddle"
+6-DOF aluminium robot arm kit with claw,"not recorded (kit, brand unknown); 6 x MG996R servos",1,fitted,arm,"Bottle grab, lift and carry; includes the six MG996R servos and the claw"
+16-channel PWM servo driver,PCA9685 board (blue clone),1,fitted,arm,Drives the six arm servos over I2C (address 0x40)
+Step-down (buck) converter for the servo rail,not recorded,1,fitted,arm,Feeds servo power (V+) to the servo driver from the battery; model and set voltage are not recorded
+"LiPo battery, 3S 11.1 V 4000 mAh, XT60",3S LiPo 4000 mAh,1,fitted (XT60 connector assumed),power,"Main battery for motors, servos and the electronics rail"
+"5 V USB power bank, 5000 mAh",PowerCycle AB0066 (5 V 2 A),1,fitted,power,"Powers the Raspberry Pi on its own, separate from the LiPo"
+Inline ATO fuse holder with 15 A blade fuse,"MPD BF353 holder, 15 A ATO fuse",1,fitted,power,Protects the battery lead
+Rocker power switch,KCD1,1,assumed (a power switch is fitted; the KCD1 model is assumed),power,Main battery on/off
+5 V switching regulator,"Recom R-78K5.0-1.0 (5 V, 1 A)",1,fitted,power,12 V to 5 V for the logic rail on the breadboard
+Logic level converter (BSS138),SparkFun 12009,1,fitted,power,3.3 V to 5 V signal translation; low side is the ESP32 3.3 V; which parts sit on the 5 V side is not recorded
+Electrolytic capacitor 1000 uF 16 V,"Rubycon, radial",2,"not recorded (recommended in the design, not in the wire list)",power,Bulk decoupling on the power rails
+Electrolytic capacitor 100 uF 25 V,"Kemet, radial",4,not recorded (drawn on the planned perfboard; which are on the breadboard is not recorded),power,Decoupling on the power rails
+Capacitor 10 uF 25 V,"Kyocera AVX, radial",4,not recorded (drawn on the planned perfboard; which are on the breadboard is not recorded),power,Decoupling on the power rails
+Ceramic capacitor 0.1 uF 50 V X7R,"TDK, radial",4,not recorded (drawn on the planned perfboard; which are on the breadboard is not recorded),power,High-frequency decoupling
+"Axial resistors 1/4 W, 4.7 kOhm and 10 kOhm",not recorded,not recorded,not recorded,power,Pull-up and helper resistors on the breadboard; 4 x 4.7 kOhm and 10 x 10 kOhm were bought; which are fitted (including encoder pull-ups) is not recorded
+Solderless breadboard,not recorded,1,fitted,wiring,"Carries the regulator, level converter, capacitors and signal joins; the drawings show a planned perfboard with the same nets"
+"Silicone wire 16 AWG, red and black",not recorded,not recorded,fitted,wiring,"12 V power leads (battery, fuse, switch, motor driver, step-down)"
+Wire 18 AWG,not recorded,not recorded,fitted,wiring,Servo power (V+) from the step-down to the servo driver
+Silicone hookup wire 22 AWG,not recorded,not recorded,fitted,wiring,Signal leads
+XT60 plug,XT60,1,assumed (connector type assumed),wiring,Mates with the battery connector on the battery-to-fuse lead
+Female Dupont jumper leads and plugs,not recorded,not recorded,fitted,wiring,"Board-to-board signal and power joins, encoder plugs"
+"Jumper cap, 2.54 mm",not recorded,1,fitted,wiring,Bridges LED and INT on the colour sensor board so its lamp stays off
+Qwiic / STEMMA QT cable 200 mm (JST-SH 4-pin),not recorded,not recorded,fitted,wiring,"I2C links between the hub, multiplexer and sensors"
+Qwiic / STEMMA QT cable 300 mm (JST-SH 4-pin),not recorded,not recorded,fitted,wiring,I2C links to the side and front ToF sensors
+STEMMA QT to male header cable,Adafruit 4209,not recorded,fitted,wiring,Connects the Qwiic tree to header pins (ESP32 I2C pins); 4 were bought
+Qwiic to 4 x female Dupont cable,not recorded,1,fitted,wiring,"Colour sensor to the free multiplexer port (red VIN 3.3 V, black GND, blue SDA, yellow SCL)"
+"JST PH 2.0 6-pin encoder cable, about 400 mm",not recorded,2,fitted,wiring,"Motor encoder and encoder power leads, one per motor"
+"CSI camera ribbon, 15-pin, 200 mm",Supplied with the camera,1,fitted,wiring,Camera to the Raspberry Pi
+USB-A to micro-USB cable,not recorded,1,fitted,wiring,Power bank to the Raspberry Pi
+"USB-A to USB-C data cable, about 300 mm",not recorded,1,fitted,wiring,Raspberry Pi to the ESP32 board's UART (USB-serial) port: commands and telemetry
+"Servo extension cable, 3-pin",not recorded,not recorded,fitted,wiring,Arm servo leads to the servo driver where the servo's own lead is too short
+"Screw terminal block, 2-way, 5.0 mm pitch",KF301-5.0,not recorded,fitted,wiring,Power input joins
+"Narrow zip ties, 2.5 mm wide",not recorded,not recorded,fitted,consumables,Wire routing
+"Long zip ties, 250 mm or longer",not recorded,not recorded,fitted,consumables,"Battery and power bank hold-down, fuse holder"
+Heat-shrink tubing,not recorded,not recorded,fitted,consumables,Insulates soldered joins
+"Solder, 63/37 rosin core",not recorded,not recorded,fitted,consumables,Soldered joins on power leads and connectors
+Super glue gel,not recorded,not recorded,fitted,consumables,A drop on the side of captive nuts that hang upside down in their pockets
+Masking tape,not recorded,not recorded,fitted,consumables,Wire labels

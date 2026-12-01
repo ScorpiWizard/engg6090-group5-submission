@@ -1,0 +1,106 @@
+# VARIANT of config/maze.toml (sim experiments): the gap at the end of wall x190 exactly as drawn in
+# Fig 1.39 (~390 mm clear, tighter than the manual's 500 mm corridors). config/maze.toml uses ~490 mm.
+# Maze geometry for the simulator (owner: team). Units: mm, degrees.
+# Maze frame: origin = south-west INNER corner of the arena, +x east, +y north (Fig 1.39: north up).
+# Headings: degrees counter-clockwise from +x (east = 0, north = 90, west = 180, south = -90).
+#
+# Source: lab manual Fig 1.39 (p.48, 220 dpi crop), pixel data (design notes) sec 7.
+#   x_mm = (px - 10) * 2.78      y_mm = (875 - py) * 2.78      (scale 2.78 mm/px: corridor A = 180 px = 500 mm)
+# EVERYTHING here is an ESTIMATE from a picture (likely a simulator render, not the real maze) unless marked [man].
+# Walk the real maze with a tape on robot day and fix these numbers (see "Needs the robot" in team notes).
+#
+# Walls are centre lines; the simulator thickens each by wall_thickness_mm (20 mm styrofoam [man]).
+# Outer walls sit 10 mm outside the arena so their inner faces are at x/y = 0 and 2335.
+
+[meta]
+source = "LAB_MANUAL_ENGG6090_2026.pdf Fig 1.39 via (design notes) sec 7"
+scale_mm_per_px = 2.78          # est: corridor A 180 px = 500 mm [man corridor width]
+wall_thickness_mm = 20.0        # [man] 20 mm styrofoam
+wall_height_mm = 250.0          # [man]
+arena_mm = [2335.0, 2335.0]     # est: 840 px; agrees with the ~2.35 m end hallway [man]
+corridor_mm = 500.0             # [man] "Maze corridors are 50 cm wide"; the figure gives 400-590 (see notes per wall)
+
+# ---- outer walls (inner faces at 0 and 2335) -------------------------------
+[[wall]]
+id = "outer_south"
+a = [-20.0, -10.0]
+b = [2355.0, -10.0]
+
+[[wall]]
+id = "outer_north"
+a = [-20.0, 2345.0]
+b = [2355.0, 2345.0]
+
+[[wall]]
+id = "outer_west"
+a = [-10.0, -20.0]
+b = [-10.0, 2355.0]
+
+[[wall]]
+id = "outer_east"
+a = [2345.0, -20.0]
+b = [2345.0, 2355.0]
+
+# ---- interior walls (est, Fig 1.39 pixels) ---------------------------------
+[[wall]]
+id = "north_inner"      # px y=248, x 10-660: south side of the end hallway (hallway ~582 mm clear, est)
+a = [0.0, 1743.0]
+b = [1817.0, 1743.0]
+
+[[wall]]
+id = "x190"             # px x=190, y 392-875: east side of corridor A. Ends at y 1343 -> gap A->B ~390 mm clear (est, TIGHT)
+a = [500.0, 0.0]
+b = [500.0, 1343.0]
+
+[[wall]]
+id = "x385"             # px x=385, y 248-712: east side of corridor B / west side of the block
+a = [1042.0, 453.0]
+b = [1042.0, 1743.0]
+
+[[wall]]
+id = "block_east"       # px x=660, y 248-500: closed central block, east face
+a = [1807.0, 1042.0]
+b = [1807.0, 1743.0]
+
+[[wall]]
+id = "block_south"      # px y=500, x 385-660: block south face (traffic light hangs here)
+a = [1042.0, 1042.0]
+b = [1807.0, 1042.0]
+
+[[wall]]
+id = "pocket_north"     # px y=708, x 640-850: SE dead-end pocket, top
+a = [1751.0, 464.0]
+b = [2335.0, 464.0]
+
+[[wall]]
+id = "pocket_west"      # px x=640, y 708-855: SE pocket, west side (56 mm gap to the south wall)
+a = [1751.0, 56.0]
+b = [1751.0, 464.0]
+
+# ---- solid boxes (seen by ToF, collide) ---------------------------------------
+[[box]]
+id = "lamp"             # px x 415-595, y 500-530 (83 mm deep in the figure). Real lamp is a "ball lamp" of unknown size [man]: est 60 mm deep.
+min = [1126.0, 982.0]
+max = [1626.0, 1032.0]
+
+# ---- start, light, bottle --------------------------------------------------------
+[start]
+x = 216.0               # est: start square px x 45-130 (~240 mm), y 765-850; robot (~300 mm) does not fit inside it
+y = 188.0
+heading_deg = 90.0      # facing north up corridor A
+square_min = [97.0, 69.0]
+square_max = [334.0, 306.0]
+
+[light]
+x = 1376.0              # est: lamp centre px x 505
+y = 982.0               # face of the lamp box (est)
+facing_deg = -90.0      # faces south: seen head-on while driving north on leg in5
+height_mm = 150.0       # unknown [man]: est
+visible_half_angle_deg = 70.0   # camera sees it only from in front of the wall
+visible_range_mm = 1800.0
+
+[bottle]
+x = 222.0               # est: px x 90, y ~110 (top-left corner of the end hallway)
+y = 2127.0
+diameter_mm = 65.0      # rc5 arm_reach check uses dia 65 x 100; real bottle: The team's plain water bottle (arena.md)
+height_mm = 200.0       # est

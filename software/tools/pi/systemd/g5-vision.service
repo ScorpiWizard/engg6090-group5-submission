@@ -1,0 +1,32 @@
+# g5-vision: camera + detectors, talks to robotd over /run/robotd/api.sock.
+# NOT enabled at boot (power: the camera pushes the Pi 3B+ into under-voltage on weak
+# supplies). Start/stop with: just pi-vision on|off. Even while running, the camera is open
+# only while robotd says {"t":"vision","on":true} and the mode is not idle.
+# Uses apt python3 + python3-numpy/opencv/picamera2 directly (no venv needed: the package
+# has no other runtime deps). Logs: journalctl -fu g5-vision
+[Unit]
+Description=G5 vision (camera, traffic light, bottle)
+After=robotd.service
+Wants=robotd.service
+
+[Service]
+Type=simple
+User=robot
+Group=robot
+SupplementaryGroups=video
+Environment=PYTHONPATH=/opt/g5/python/src
+Environment=PYTHONUNBUFFERED=1
+Environment=G5_CAMERA=pi
+Environment=G5_API_SOCK=/run/robotd/api.sock
+# Low-power capture: binned 1536x864 sensor mode -> 320x180 at this frame rate.
+Environment=G5_FPS=5
+ExecStart=/usr/bin/python3 -m g5vision
+Restart=always
+RestartSec=2
+Nice=5
+# 1 GB Pi: keep vision from starving robotd.
+MemoryMax=450M
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

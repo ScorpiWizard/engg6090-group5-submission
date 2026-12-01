@@ -1,0 +1,30 @@
+[project]
+name = "g5vision"
+version = "0.1.0"
+description = "Camera + vision service for the ENGG*6090 Group 5 maze robot (Pi 3B+, Camera Module 3)"
+requires-python = ">=3.11"
+# Runtime: numpy only. On the Pi, numpy, OpenCV (cv2) and picamera2 come from apt
+# (python3-numpy python3-opencv python3-picamera2); never pip-install opencv there.
+dependencies = ["numpy>=1.24"]
+
+[project.scripts]
+g5-vision = "g5vision.__main__:main"
+
+[dependency-groups]
+# Mac only: gives the dev venv a cv2 and the test runner. cv2 4.x like apt on the Pi.
+dev = ["opencv-python-headless>=4.8,<5", "pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/g5vision"]
+
+[tool.uv]
+# Never compile OpenCV from source on the Mac; fail instead.
+no-build-package = ["opencv-python-headless"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

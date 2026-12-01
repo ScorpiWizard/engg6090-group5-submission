@@ -1,0 +1,19 @@
+#!/bin/sh
+# pre-commit: block a commit that would publish private data.
+# Scans only what is staged (index content and file names), not the work tree.
+# Works from any repository: git config core.hooksPath <absolute path of this folder>
+HOOK_DIR=$(cd "$(dirname "$0")" && pwd -P) || exit 1
+CHECKER="$HOOK_DIR/../tools/leak-check/leak_check.py"
+TOP=$(git rev-parse --show-toplevel) || exit 1
+if [ ! -f "$CHECKER" ]; then
+  echo "pre-commit: leak checker not found at $CHECKER; commit blocked." >&2
+  exit 1
+fi
+python3 "$CHECKER" --require-words --quiet --staged "$TOP"
+code=$?
+if [ "$code" -ne 0 ]; then
+  echo "pre-commit: leak check failed (exit $code); commit blocked. Unstage or fix the flagged text." >&2
+  echo "  A reviewed public value can be accepted in tools/leak-check/allow.txt (see its README)." >&2
+  exit 1
+fi
+exit 0

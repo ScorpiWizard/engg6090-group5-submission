@@ -1,0 +1,223 @@
+# SIM VARIANT of config/route.toml (team, 2026-11-24): every stop leaves room for the
+# robot's nose (front ToF 211.8 mm ahead of the axle, nose ~215 mm, safety.front_stop_mm 25), so
+# front_wall stops are >= 250 and the distance stops that ran the nose into a wall are front_wall stops.
+# Changes vs config/route.toml: in1 distance 1360 -> front_wall 250; in2 setpoint 200 -> 0 (centre);
+# rt6 distance 1330 -> front_wall 250; rt7 front_wall 217 -> 250; rt8 distance 1450 -> front_wall 250.
+# route.toml — the maze run as legs, in AXLE terms (Group 5 maze robot).
+# Source: (design notes) (Fig 1.39 of the lab manual; whole route is an ESTIMATE
+# until the real maze is walked with a tape). Converted for protocol v1 by the team 2026-11-24:
+#  - turn sign flipped: + = LEFT (counter-clockwise). The note used + = right.
+#  - front stops: stop.mm = axle-to-front-wall distance = note's "front <" value + 100 (the note
+#    assumed the sensor 100 mm ahead of the axle). The ESP32 converts with tof.front.y_mm (211.8 per
+#    rc5) from robot.toml, so a moved sensor is one edit there, never here.
+#  - speed_mm_s = note's speed fraction x 400 (limits.max_speed_mm_s); max_dist_mm = 1.4 x expected + 200
+#    (old Config.h:212 fault rule).
+# Fields per leg: id, kind (follow_wall | straight | turn), side (left | right | both | auto),
+# setpoint_mm (axle-to-wall; 0 = corridor centre), stop = {type = distance | front_wall | side_open | none,
+# mm, side}, speed_mm_s, timeout_s, max_dist_mm, turn_after_deg (+ = left; expands to a separate turn
+# leg "<id>.turn"), traffic_light (the red-light leg, inbound only), bottle (ends near the bottle:
+# then bottle approach + grab), note.
+# Grading (lab manual): collision -5 %, running red -10 %, gripper failure -20 %, 3 min target.
+
+schema = 1
+name = "default"
+
+[after_inbound]
+turn_deg  = 180.0 # deg, + = left: the 180 in the end hallway after the grab (spin direction free)
+timeout_s = 6.0   # s
+
+# ------------------------------ inbound ------------------------------
+
+[[inbound]]
+id = "in1"
+kind = "follow_wall"
+side = "left"
+setpoint_mm = 0
+stop = { type = "front_wall", mm = 250 }
+speed_mm_s = 240
+timeout_s = 12.0
+max_dist_mm = 2104
+turn_after_deg = -90.0
+note = "Start zone north along corridor A. Distance is the main stop (cue: right wall ends, +200 mm)."
+
+[[inbound]]
+id = "in2"
+kind = "follow_wall"
+side = "left"
+setpoint_mm = 0
+stop = { type = "front_wall", mm = 270 }
+speed_mm_s = 200
+timeout_s = 8.0
+max_dist_mm = 970
+turn_after_deg = -90.0
+note = "East through the ~400 mm gap along the top wall (setpoint 200 = gap centre). Gap is tight: measure."
+
+[[inbound]]
+id = "in3"
+kind = "follow_wall"
+side = "right"
+setpoint_mm = 0
+stop = { type = "front_wall", mm = 250 }
+speed_mm_s = 240
+timeout_s = 14.0
+max_dist_mm = 2062
+turn_after_deg = 90.0
+note = "South down corridor B. Left wall ends ~1.2 m in (open area): not a cue."
+
+[[inbound]]
+id = "in4"
+kind = "follow_wall"
+side = "right"
+setpoint_mm = 0
+stop = { type = "front_wall", mm = 375 }
+speed_mm_s = 200
+timeout_s = 9.0
+max_dist_mm = 1040
+turn_after_deg = 90.0
+note = "East along the bottom strip; axle ends under the lamp centre line."
+
+[[inbound]]
+id = "in5"
+kind = "follow_wall"
+side = "left"
+setpoint_mm = 0
+stop = { type = "front_wall", mm = 290 }
+speed_mm_s = 160
+timeout_s = 8.0
+max_dist_mm = 900
+turn_after_deg = -90.0
+traffic_light = true
+note = "North toward the lamp wall. TRAFFIC LIGHT leg: red = stop and hold, green = go."
+
+[[inbound]]
+id = "in6"
+kind = "follow_wall"
+side = "left"
+setpoint_mm = 0
+stop = { type = "front_wall", mm = 265 }
+speed_mm_s = 200
+timeout_s = 9.0
+max_dist_mm = 1180
+turn_after_deg = 90.0
+note = "East under the lamp wall (lamp housing may stick out: left reading may jump)."
+
+[[inbound]]
+id = "in7"
+kind = "follow_wall"
+side = "right"
+setpoint_mm = 0
+stop = { type = "front_wall", mm = 297 }
+speed_mm_s = 240
+timeout_s = 12.0
+max_dist_mm = 1992
+turn_after_deg = 90.0
+note = "North up the right corridor into the end hallway."
+
+[[inbound]]
+id = "in8"
+kind = "follow_wall"
+side = "right"
+setpoint_mm = 0
+stop = { type = "front_wall", mm = 450 }
+speed_mm_s = 120
+timeout_s = 15.0
+max_dist_mm = 2720
+bottle = true
+note = "West along the 2.35 m end hallway to the bottle. Stops at [bottle] search distance; then bottle approach + grab."
+
+# ------------------------------ return (after the grab + 180; walls and turns mirrored, no lamp) ------------------------------
+
+[[return]]
+id = "rt1"
+kind = "follow_wall"
+side = "left"
+setpoint_mm = 0
+stop = { type = "front_wall", mm = 265 }
+speed_mm_s = 200
+timeout_s = 14.0
+max_dist_mm = 2720
+turn_after_deg = -90.0
+note = "in8 reversed (east)."
+
+[[return]]
+id = "rt2"
+kind = "follow_wall"
+side = "left"
+setpoint_mm = 0
+stop = { type = "front_wall", mm = 290 }
+speed_mm_s = 200
+timeout_s = 14.0
+max_dist_mm = 1992
+turn_after_deg = -90.0
+note = "in7 reversed (south)."
+
+[[return]]
+id = "rt3"
+kind = "follow_wall"
+side = "right"
+setpoint_mm = 0
+stop = { type = "front_wall", mm = 333 }
+speed_mm_s = 200
+timeout_s = 14.0
+max_dist_mm = 1180
+turn_after_deg = 90.0
+note = "in6 reversed (west). Lamp ignored."
+
+[[return]]
+id = "rt4"
+kind = "follow_wall"
+side = "right"
+setpoint_mm = 0
+stop = { type = "front_wall", mm = 250 }
+speed_mm_s = 200
+timeout_s = 14.0
+max_dist_mm = 900
+turn_after_deg = -90.0
+note = "in5 reversed (south)."
+
+[[return]]
+id = "rt5"
+kind = "follow_wall"
+side = "left"
+setpoint_mm = 0
+stop = { type = "front_wall", mm = 272 }
+speed_mm_s = 200
+timeout_s = 14.0
+max_dist_mm = 1040
+turn_after_deg = -90.0
+note = "in4 reversed (west)."
+
+[[return]]
+id = "rt6"
+kind = "follow_wall"
+side = "left"
+setpoint_mm = 0
+stop = { type = "front_wall", mm = 250 }
+speed_mm_s = 200
+timeout_s = 14.0
+max_dist_mm = 2062
+turn_after_deg = 90.0
+note = "in3 reversed (north). Front wall only ~100 mm past the turn point: distance is the main stop; the ESP32 front emergency stop (safety.front_stop_mm) is the guard."
+
+[[return]]
+id = "rt7"
+kind = "follow_wall"
+side = "right"
+setpoint_mm = 0
+stop = { type = "front_wall", mm = 250 }
+speed_mm_s = 200
+timeout_s = 14.0
+max_dist_mm = 970
+turn_after_deg = 90.0
+note = "in2 reversed (west) through the gap."
+
+[[return]]
+id = "rt8"
+kind = "follow_wall"
+side = "right"
+setpoint_mm = 0
+stop = { type = "front_wall", mm = 250 }
+speed_mm_s = 200
+timeout_s = 14.0
+max_dist_mm = 2230
+note = "in1 reversed (south) into the start zone. Then finish (deposit if [arm] deposit_at_finish)."

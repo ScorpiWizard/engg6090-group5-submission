@@ -1,0 +1,16 @@
+# g5-robot: apply the TA card kit at boot (pi/bringup/pi/g5-ta-kit; written by g5-ta-kit --install).
+# Card folder bootfs/g5/ta/: SSH keys, Wi-Fi, Tailscale key, dashboard LAN flag. Runs before
+# NetworkManager so a new Wi-Fi profile is there when it starts. Status: bootfs/g5/ta-status.txt
+[Unit]
+Description=g5-robot: apply the TA card kit (bootfs/g5/ta)
+RequiresMountsFor=/boot/firmware
+After=local-fs.target boot-firmware.mount
+Before=NetworkManager.service network-pre.target
+Wants=network-pre.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/g5-ta-kit
+
+[Install]
+WantedBy=multi-user.target

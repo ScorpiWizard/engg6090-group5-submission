@@ -1,0 +1,110 @@
+:root{--bg:#14171c;--card:#1d2229;--line:#2c333d;--fg:#e4e8ee;--dim:#8b95a3;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#4c8dff}
+*{box-sizing:border-box}
+/* App shell: header + tab bar on top, the open tab fills the rest of the window. The page itself never
+   scrolls; a tab that is too tall scrolls inside its own area, long lists scroll inside their box. */
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.35 -apple-system,system-ui,Segoe UI,Roboto,sans-serif;
+  display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+header,nav,#stop-banner{flex:none}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 12px;background:#0f1216;border-bottom:1px solid var(--line)}
+header .brand{font-size:16px;margin-right:4px}
+.pill{display:inline-block;padding:2px 8px;border-radius:10px;background:var(--line);font-size:12px;white-space:nowrap;max-width:280px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+.pill.ok{background:#1f4d2b;color:#b6f0c2}.pill.warn{background:#5a4513;color:#ffe3a3}.pill.bad{background:#5c1d1b;color:#ffc9c5}
+#pills-more{display:contents}
+#pills-more .pill{display:none}
+#pills-more .pill.bad,header.more #pills-more .pill{display:inline-block}
+header.more #p-feat{max-width:none}
+@media (min-width:1500px){#p-sse,#p-wd,#p-age{display:inline-block!important}}
+#pills-btn{padding:2px 8px;font-size:12px;border-radius:10px}
+header.more #pills-btn{background:var(--acc);border-color:var(--acc)}
+#claim{margin-left:auto}
+#stop{font-size:20px;font-weight:800;padding:6px 26px;border:0;border-radius:10px;background:#d12b24;color:#fff;cursor:pointer;box-shadow:0 0 0 3px #5c1d1b}
+#stop:active{background:#ff3b30}
+#stop-banner{margin:6px 12px}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px;padding:12px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+h2{margin:0 0 8px;font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.02em}
+button{background:#2a313b;color:var(--fg);border:1px solid #3a4350;border-radius:7px;padding:6px 10px;cursor:pointer;font:inherit;touch-action:none;user-select:none}
+button:hover{background:#333c48}button.held{background:var(--acc);border-color:var(--acc)}
+input[type=number],input[type=text]{background:#11151a;color:var(--fg);border:1px solid #3a4350;border-radius:6px;padding:4px 6px;width:72px;font:inherit}
+input[type=text]{width:140px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.pad{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,56px);gap:6px;justify-content:center;margin:8px 0}
+.pad button{font-size:22px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px}.kv b{color:var(--dim);font-weight:500}
+.kv.kv2{grid-template-columns:auto 1fr auto 1fr}
+.big{font-size:20px;font-variant-numeric:tabular-nums}
+.tof{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
+.tof div{background:#11151a;border-radius:8px;padding:6px}
+.servo{display:grid;grid-template-columns:38px 1fr 64px 46px;gap:6px;align-items:center;margin:4px 0}
+.servo input[type=range]{width:100%}
+.unset{color:var(--dim)}
+.note{color:var(--warn);font-size:12px;margin:4px 0}
+.wide{grid-column:1/-1}
+table{border-collapse:collapse;margin-top:6px;font-size:12px;width:100%}td,th{border-bottom:1px solid var(--line);padding:2px 6px;text-align:left}th{color:var(--dim);font-weight:500}
+small{color:var(--dim)}
+.banner{padding:8px 12px;border-radius:8px;font-weight:700;margin:6px 0}
+.banner.bad{background:#5c1d1b;color:#ffc9c5}.banner.ok{background:#1f4d2b;color:#b6f0c2}.banner.warn{background:#5a4513;color:#ffe3a3}
+button.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button.danger{background:#5c1d1b;border-color:#8a2b27;color:#ffc9c5;font-weight:600}button.danger:hover{background:#74251f}
+button:disabled{opacity:.45;cursor:not-allowed}
+select{background:#11151a;color:var(--fg);border:1px solid #3a4350;border-radius:6px;padding:4px 6px;font:inherit}
+details>summary{cursor:pointer}
+
+/* ---------- tab bar: big tabs, the open one obvious; log ticker + Log button on the right */
+nav#tabbar{display:flex;flex-wrap:nowrap;align-items:flex-end;gap:4px;padding:6px 12px 0;background:var(--bg);border-bottom:1px solid var(--line)}
+nav#tabbar button[data-tab]{flex:none;border-radius:8px 8px 0 0;border-bottom:0;padding:8px 16px;font-size:15px;font-weight:500;color:#c3cad4;margin-bottom:-1px}
+nav#tabbar button[data-tab].on{position:relative;background:var(--card);border-color:var(--line);color:#fff;font-weight:700}
+nav#tabbar button[data-tab].on::before{content:"";position:absolute;left:8px;right:8px;top:0;height:3px;background:var(--acc);border-radius:0 0 2px 2px}
+#ticker{flex:1 1 0;min-width:0;align-self:center;margin-left:10px;font:12px ui-monospace,Menlo,monospace;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+#ticker.error,#ticker.fault{color:#ff9a94}#ticker.panel{color:#9ec2ff}#ticker.cmd{color:#c6b4ff}
+#log-btn{flex:none;align-self:center;margin-bottom:4px;padding:4px 12px}
+#log-btn.on{background:var(--acc);border-color:var(--acc)}
+#log-errs{background:var(--bad);color:#fff;border-radius:8px;padding:0 6px;font-size:11px;font-weight:700;margin-left:4px}
+
+/* ---------- tab area */
+#tabs{flex:1 1 0;min-height:0;position:relative}
+.tab{display:none}
+.tab.on{display:grid;height:100%;overflow:auto;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:10px;padding:10px 12px;align-content:start}
+.tab section{min-width:0;min-height:0;overflow:auto}
+/* a section that fills its grid cell: header rows on top, .scroll box takes the rest */
+.fill{display:flex;flex-direction:column}
+.fill>*{flex:none}
+.fill>.scroll{flex:1 1 0;min-height:60px;overflow:auto}
+.scroll thead th,.scroll tr:first-child>th{position:sticky;top:0;background:var(--card);z-index:1}
+
+/* Run: start + live on top, legs table fills the rest and scrolls */
+#tab-run.on{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);align-content:stretch}
+#tab-run .wide table{margin-top:0}
+/* Camera: the image fits the height; snapshot beside it */
+#tab-camera.on{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-content:stretch}
+.cam-imgs{flex:1 1 0;min-height:0;display:flex;gap:8px}
+#cam-img{flex:1 1 0;min-width:0;width:100%;height:100%;object-fit:contain;background:#000;border-radius:8px}
+#cam-snapimg{flex:none;max-width:30%;max-height:100%;object-fit:contain;align-self:flex-start;border-radius:8px}
+/* Pi + link */
+#tab-status.on{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+/* Calibration: buttons + filter on top, the values list scrolls */
+#tab-calib.on{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-content:stretch}
+/* Test: three columns, each scrolls on its own if needed */
+#tab-test.on{grid-template-columns:repeat(auto-fit,minmax(340px,1fr));grid-template-rows:minmax(0,1fr);align-content:stretch}
+@media (min-width:1100px){#tab-test.on{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.9fr)}}
+#tab-test h2{margin-top:6px}
+/* Arm: own layout (arm.css); it gets the full tab area */
+#tab-arm.on{align-content:start}
+
+/* ---------- log drawer (closed by default; opens over the bottom of the tab) */
+#logbox.drawer{position:fixed;left:8px;right:8px;bottom:8px;height:42vh;max-height:420px;min-height:180px;z-index:20;display:flex;flex-direction:column;margin:0;box-shadow:0 -6px 24px rgba(0,0,0,.55);border-color:#3a4350}
+#logbox.drawer[hidden]{display:none}
+#logbox .row{margin:0 0 6px}
+#log{flex:1 1 0;min-height:0;overflow:auto;background:#0d1014;border-radius:8px;padding:6px;font:12px/1.35 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-all}
+#log .error,#log .fault{color:#ff9a94}#log .panel{color:#9ec2ff}#log .cmd{color:#c6b4ff}
+
+/* small or short windows (phone): let the page scroll like before */
+@media (max-width:760px),(max-height:520px){
+  body{display:block;height:auto;overflow:auto}
+  .tab.on{height:auto;overflow:visible}
+  #tab-run.on,#tab-camera.on,#tab-calib.on,#tab-test.on{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
+  nav#tabbar{flex-wrap:wrap}
+  #ticker{flex-basis:100%;margin:4px 0}
+  .fill>.scroll{max-height:60vh;flex:none}
+}

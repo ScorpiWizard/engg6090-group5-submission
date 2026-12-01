@@ -1,0 +1,31 @@
+[package]
+name = "robotd"
+description = "Pi daemon: owns /dev/esp32, keeps the ESP32 link alive, local JSON-lines API for vision and tools"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+g5-link.workspace = true
+g5-protocol.workspace = true
+tokio = { workspace = true }
+tokio-util.workspace = true
+futures-util.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true
+anyhow.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+g5-run = { path = "../g5-run" }
+flate2.workspace = true
+sha2.workspace = true
+toml_edit.workspace = true
+
+[dev-dependencies]
+# The real device logic as a fake ESP32 (tests/e2e_motion.rs).
+g5-motion = { path = "../../../../motion" }
+heapless = { version = "0.9", default-features = false }
+tokio = { workspace = true, features = ["rt-multi-thread", "test-util"] }

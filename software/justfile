@@ -1,0 +1,240 @@
+# robot-sw: day-to-day commands. Run `just` to list them.
+# Recipes are grouped by part of the system.
+
+set shell := ["bash", "-uc"]
+export PATH := env_var("HOME") + "/.cargo/bin:" + env_var("PATH")
+
+default:
+    @just --list --unsorted
+
+# pi-bringup ---------------------------------------------------------------
+
+# Write Raspberry Pi OS + g5 config to an SD card (asks before erasing). Args: --disk diskN, --config-only, --image F
+flash-sd *ARGS:
+    pi/bringup/flash-sd.sh {{ARGS}}
+
+# Generate the card config into a folder with fake credentials (no disk)
+flash-sd-dry DIR="/tmp/g5-dry-boot":
+    G5_UOG_USER=testid G5_UOG_PASS=fake-pass G5_HOTSPOT_SSID=FakePhone G5_HOTSPOT_PASS=fake-pass-123 G5_TAILSCALE_KEY=tskey-auth-FAKE pi/bringup/flash-sd.sh --dry-run "{{DIR}}"
+
+# Find g5-robot on the network (Tailscale, then mDNS)
+pi-find:
+    pi/bringup/find-pi.sh
+
+# Install/refresh dev tooling on the Pi over SSH (idempotent)
+pi-provision HOST="g5-robot":
+    scp pi/bringup/provision.sh "robot@{{HOST}}:/tmp/g5-provision.sh"
+    ssh -t "robot@{{HOST}}" "sudo bash /tmp/g5-provision.sh"
+
+# Self-test of the flash kit (no hardware)
+pi-bringup-test:
+    pi/bringup/test/run.sh
+
+# esp32 --------------------------------------------------------------------
+# Firmware: esp32/ (design notes). Protocol crate: protocol/. Needs espup's env (~/export-esp.sh).
+# FEATURES: bringup (default: LED + link + I2C scan) | full | any list, e.g. "link,drive,encoders"
+
+# Build the ESP32 firmware, release ELF -> esp32/target/xtensa-esp32s3-none-elf/release/g5-firmware
+esp-build FEATURES="bringup":
+    cd esp32 && . "$HOME/export-esp.sh" && CARGO_BUILD_JOBS=4 cargo build --release --no-default-features --features "{{FEATURES}}"
+    @echo "ELF: esp32/target/xtensa-esp32s3-none-elf/release/g5-firmware"
+
+# Clippy (deny warnings) on the firmware for every feature set, plus the protocol crate; then a real
+# release build of probe, bringup, full (clippy does no codegen, so it misses Xtensa LLVM crashes
+# such as esp-rs/rust#282). Leaves the FULL ELF in place.
+esp-check:
+    cd protocol && cargo clippy --all-targets --features std -- -D warnings
+    cd esp32 && . "$HOME/export-esp.sh" && fail=0; for f in bringup full probe link drive encoders i2c tof colour arm imu motion status-led "text-log,status-led,i2c"; do echo "== $f"; CARGO_BUILD_JOBS=4 cargo clippy -q --release --no-default-features --features "$f" -- -D warnings || fail=1; done; exit $fail
+    cd esp32 && . "$HOME/export-esp.sh" && fail=0; for f in probe bringup full; do echo "== build $f"; CARGO_BUILD_JOBS=4 cargo build -q --release --no-default-features --features "$f" || fail=1; done; exit $fail
+
+# Host unit tests for the Pi<->ESP32 protocol (g5-protocol)
+esp-test:
+    cd protocol && cargo test
+
+# Build, then write a flashable app image (checks the ELF): esp32/target/g5-firmware.bin
+esp-image FEATURES="bringup": (esp-build FEATURES)
+    espflash save-image --chip esp32s3 --flash-size 16mb esp32/target/xtensa-esp32s3-none-elf/release/g5-firmware esp32/target/g5-firmware.bin
+
+# Flash from the Mac when the board's UART port is on the Mac's USB (not the robot path; that is just flash-esp32 via the Pi)
+esp-flash-local FEATURES="bringup": (esp-build FEATURES)
+    espflash flash --chip esp32s3 --flash-size 16mb esp32/target/xtensa-esp32s3-none-elf/release/g5-firmware
+
+# Debug build that prints plain text on UART0 (no protocol), flashed + monitored from the Mac
+esp-monitor-text:
+    cd esp32 && . "$HOME/export-esp.sh" && CARGO_BUILD_JOBS=4 cargo build --release --no-default-features --features "text-log,status-led,i2c"
+    espflash flash --chip esp32s3 --flash-size 16mb --monitor esp32/target/xtensa-esp32s3-none-elf/release/g5-firmware
+
+# pi-software --------------------------------------------------------------
+# Pi address: env G5_HOST (default robot@g5-robot); install dir G5_PREFIX (default /opt/g5).
+
+# Cross-build robotd for the Pi (aarch64, glibc <= 2.36) and check the ELF
+pi-build:
+    tools/pi-build.sh
+
+# Pi-side tests on the Mac: cargo test + clippy + fmt, pytest
+pi-test:
+    cd pi/rust && cargo test -q && cargo clippy -q --all-targets -- -D warnings && cargo fmt --check
+    cd pi/python && uv run pytest -q
+
+# Build, push to the Pi, install units, restart robotd + g5-vision. Args: --dry-run --no-build --no-restart --local DIR
+pi-deploy *ARGS:
+    tools/pi-deploy.sh {{ARGS}}
+
+# Follow robotd + vision logs on the Pi. Args go to journalctl (e.g. -u robotd, --since -10min --no-pager)
+pi-logs *ARGS:
+    tools/pi-logs.sh {{ARGS}}
+
+# Shell on the Pi (or run a command there)
+[positional-arguments]
+pi-ssh *ARGS:
+    tools/pi-ssh.sh "$@"
+
+# Flash ESP32 firmware through the Pi (stops robotd, espflash, starts robotd). Args: --monitor --dry-run -- <espflash args>
+flash-esp32 ELF *ARGS:
+    tools/flash-esp32.sh "{{ELF}}" {{ARGS}}
+
+# Pin probe on the robot (probe firmware): levels | lowtest | i2c [--all] | mux --sda N --scl N | watch [--ms N] [--pull-up] | motor GPIO [--duty P] [--ms N] | listen
+pi-probe *ARGS:
+    tools/pi-probe.sh {{ARGS}}
+
+# Camera/vision service on demand (not started at boot: power). on | off | status
+pi-vision CMD="status":
+    tools/pi-vision.sh {{CMD}}
+
+# Pi power snapshot: under-voltage alarm, throttling, ARM clock, temp, top CPU. Args: --watch N
+pi-power *ARGS:
+    tools/pi-power.sh {{ARGS}}
+
+# Run robotd + vision together on the Mac (no hardware) and check they talk
+pi-sim SECONDS="4":
+    tools/pi-sim.sh {{SECONDS}}
+
+# Web control panel on the Pi (drive, sensors, servos, probe; runs as g5-panel.service). Prints the URL
+pi-panel:
+    @echo "G5 panel: http://g5-robot:8090  (Tailscale; Space = STOP; see pi/panel/README.md)"
+
+# Panel tests on the Mac: fake robotd, then the real robotd with no ESP32 (sim)
+pi-panel-test:
+    python3 pi/panel/test_g5panel.py
+    cd pi/rust && cargo build -q -p robotd
+    G5_ROBOTD=pi/rust/target/debug/robotd python3 pi/panel/test_g5panel.py RealRobotdSim
+
+# Self-test of the deploy/flash tooling (no Pi): shellcheck, ELF check, local deploy, simulation
+pi-tools-test:
+    tools/test/run.sh
+
+# robotd on the Mac against the simulator's fake ESP32 (team: TCP device). API socket /tmp/g5/api.sock, runs in /tmp/g5/runs
+pi-robotd-sim LINK="tcp:127.0.0.1:7878":
+    cd pi/rust && cargo build -q -p robotd
+    mkdir -p /tmp/g5 && G5_RUN_DIR=/tmp/g5/runs RUST_LOG=info pi/rust/target/debug/robotd --link "{{LINK}}" --api-sock /tmp/g5/api.sock
+
+# g5-run (maze run logic) + robotd end-to-end tests only (g5-motion as the fake ESP32)
+pi-run-test:
+    cd pi/rust && cargo test -q -p g5-run && cargo test -q -p robotd --test e2e_motion
+
+# vision -------------------------------------------------------------------
+# g5vision tests on the Mac (camera-free)
+vision-test:
+    cd pi/python && uv run pytest -q
+
+# panel --------------------------------------------------------------------
+# Mac command g5 (tools/g5): open the robot's panel, g5 --sim for the local stack, g5 ssh, g5 logs
+
+# Open the robot panel in the browser (checks g5-robot is reachable first). Args: --sim | status | ssh | logs
+g5 *ARGS:
+    tools/g5 {{ARGS}}
+
+# Install the g5 command on this Mac: symlink ~/.local/bin/g5 -> tools/g5 (undo: just mac-uninstall)
+mac-install:
+    mkdir -p ~/.local/bin
+    @if [ -e ~/.local/bin/g5 ] && [ ! -L ~/.local/bin/g5 ]; then echo "~/.local/bin/g5 exists and is not a symlink: not touching it"; exit 1; fi
+    ln -sfn "{{justfile_directory()}}/tools/g5" ~/.local/bin/g5
+    @echo "installed: ~/.local/bin/g5 -> {{justfile_directory()}}/tools/g5 (on PATH: $(command -v g5 || echo 'not yet, open a new terminal'))"
+
+# Remove the g5 symlink from ~/.local/bin
+mac-uninstall:
+    @if [ -L ~/.local/bin/g5 ]; then trash ~/.local/bin/g5 2>/dev/null || unlink ~/.local/bin/g5; echo "removed ~/.local/bin/g5"; else echo "no g5 symlink"; fi
+
+# Panel page JavaScript unit tests (node --test) + syntax check of every web/*.js
+panel-js-test:
+    for f in pi/panel/web/*.js; do node --check "$f"; done
+    node --test pi/panel/web/test_*.*js
+
+# browser check: 5 panel tabs share ONE event stream; STOP from any tab gets out (headless Chrome, ~20 s)
+panel-tabs-smoke:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    d=$(mktemp -d); trap 'kill $(jobs -p) 2>/dev/null || true; sleep 1; trash "$d" 2>/dev/null || true' EXIT
+    python3 pi/panel/smoke/serve_fake.py "$PWD/pi/panel" 18590 "$d/stat.json" >"$d/srv.log" 2>&1 &
+    sleep 1.5
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --remote-debugging-port=19333 --user-data-dir="$d/prof" --no-first-run --disable-gpu about:blank >/dev/null 2>&1 &
+    node pi/panel/smoke/tabs.cjs http://localhost:18590/ 19333 "$d/stat.json"
+
+# day ----------------------------------------------------------------------
+# Robot-day tools (tools/robot-day/) are team-only and not in this repo.
+# Local run against the sim stack or a fake: G5_API_SOCK=/path/to/api.sock just check
+
+# Pi power cuts (HDMI off, Ethernet off when no cable at boot; no CPU cap): apply | revert | status [--dry-run]
+pi-power-cuts *ARGS:
+    pi/bringup/power-cuts.sh {{ARGS}}
+
+# core ---------------------------------------------------------------------
+# protocol/ (g5-protocol) and motion/ (g5-motion, device logic). (design notes).
+# Host tests + clippy for protocol and motion
+core-test:
+    cd protocol && cargo test && cargo clippy --all-targets -- -D warnings
+    cd motion && cargo test && cargo clippy --all-targets -- -D warnings
+
+# Compile g5-motion for the ESP32-S3 (Xtensa backend check; release + LTO like the firmware)
+motion-xtensa:
+    . ~/export-esp.sh && cd motion/xtcheck && cargo +esp build --release --target xtensa-esp32s3-none-elf -Zbuild-std=core
+
+# sim ----------------------------------------------------------------------
+# g5-sim (sim/, runs on the Mac; (design notes). Outputs go to sim/out/ (git-ignored).
+# One simulated run (real g5-motion Device + real g5-run Runner) -> sim/out/run-SEED.{json,svg,html}.
+# Args e.g. --seed 3 --red 12 --perturb sim/perturb.toml --route sim/routes/fixed.toml --maze sim/mazes/fig-gap390.toml --gyro-cal-ms 1000
+sim-run *ARGS:
+    nice -n 15 env CARGO_BUILD_JOBS=3 cargo run -q --release --manifest-path sim/Cargo.toml -- run {{ARGS}}
+
+# Monte Carlo over sim/perturb.toml (200 runs take ~2-10 s on 3 threads) -> sim/out/batch.json
+sim-batch N="200" *ARGS:
+    nice -n 15 env CARGO_BUILD_JOBS=3 cargo run -q --release --manifest-path sim/Cargo.toml -- batch --n {{N}} --threads 3 --perturb sim/perturb.toml {{ARGS}}
+
+# Fake ESP32 on TCP (g5-protocol v1 frames) for robotd --link tcp:127.0.0.1:7878. Args: --seed --red --speed --vision-sock
+sim-device *ARGS:
+    nice -n 15 env CARGO_BUILD_JOBS=3 cargo run -q --release --manifest-path sim/Cargo.toml -- device --tcp 127.0.0.1:7878 {{ARGS}}
+
+# Whole stack on the Mac, no hardware: fake ESP32 + real robotd (TCP link) + fake vision + panel. Ctrl-C stops all
+sim-stack PORT="8090":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    export PATH="$HOME/.cargo/bin:$PATH"
+    dir="${TMPDIR:-/tmp}/g5-sim-stack"; [ "{{PORT}}" = 8090 ] || dir="$dir-{{PORT}}"
+    mkdir -p "$dir/runs"; sock="$dir/api.sock"
+    (cd sim && nice -n 15 env CARGO_BUILD_JOBS=3 cargo build -q --release)
+    (cd pi/rust && nice -n 15 env CARGO_BUILD_JOBS=3 cargo build -q -p robotd)
+    trap 'kill $(jobs -p) 2>/dev/null; wait 2>/dev/null; echo "sim stack stopped"' EXIT INT TERM
+    # simulator port follows the panel port (8090 -> 7878, 18090 -> 17878), so two stacks can run side by side
+    simport=$(( {{PORT}} - 212 ))
+    busy() { (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; }
+    for p in {{PORT}} "$simport"; do
+      if busy "$p"; then echo "sim-stack: port $p is already in use (another sim stack?). Stop it or use: just sim-stack <other port>"; exit 1; fi
+    done
+    sim/target/release/g5-sim device --tcp "127.0.0.1:$simport" --vision-sock "$sock" --robot config/robot.toml --measured >"$dir/device.log" 2>&1 &
+    sleep 0.5
+    # the simulated ToF has no film: sim copy of robot.toml with tof.range_trusted = 1 (like a robot-day calibration)
+    sed -E 's/^range_trusted *= *[0-9.]+/range_trusted = 1.0/' config/robot.toml >"$dir/robot.toml"
+    grep -q '^range_trusted = 1.0' "$dir/robot.toml" || { echo "sim-stack: tof.range_trusted override failed"; exit 1; }
+    pi/rust/target/debug/robotd --link "tcp:127.0.0.1:$simport" --api-sock "$sock" --run-dir "$dir/runs" \
+        --robot "$dir/robot.toml" --route config/route.toml >"$dir/robotd.log" 2>&1 &
+    G5_RUN_DIR="$dir/runs" python3 pi/panel/g5panel.py --sock "$sock" --bind 127.0.0.1 --port {{PORT}} >"$dir/panel.log" 2>&1 &
+    # print the URL only when all three are up and the panel answers
+    up=0
+    for _ in $(seq 1 60); do
+      if [ "$(jobs -rp | wc -l | tr -d ' ')" -lt 3 ]; then break; fi
+      if curl -fsS -m 2 "http://127.0.0.1:{{PORT}}/health" 2>/dev/null | grep -q '"robotd": true'; then up=1; break; fi
+      sleep 1
+    done
+    if [ "$up" != 1 ]; then echo "sim-stack: did not start; see $dir/{device,robotd,panel}.log"; exit 1; fi
+    echo "G5 sim panel: http://127.0.0.1:{{PORT}}   logs: $dir/{device,robotd,panel}.log   Ctrl-C stops"
+    wait

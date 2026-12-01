@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# Pi side, run as root by pi-deploy: install changed systemd units, enable robotd, restart.
+# g5-vision is enabled at boot (2026-11-24): it holds the camera only while robotd's vision flag is
+# on (runs turn it on), a stream viewer is connected or a recording runs (camera on demand,
+# ~0.4 % CPU idle). just pi-vision off still stops it until the next boot/deploy.
+# g5-panel (web panel, port 8090) is enabled and restarted with robotd (no camera, ~0 % CPU idle).
+# g5-poweroff.path (enabled, started) + g5-poweroff.service (never enabled): the panel's Turn off Pi
+# writes /run/g5-panel/poweroff and the path unit runs systemctl poweroff as root.
+# Config: g5-config-install puts config/robot.git.toml in place as robot.toml only on the first
+# deploy or with --force-config (measured calibration is never overwritten silently).
+# usage: sudo G5_PREFIX=/opt/g5 g5-install [--no-restart] [--force-config]
+set -euo pipefail
+[ "$(id -u)" = 0 ] || { echo "run as root" >&2; exit 1; }
+prefix="${G5_PREFIX:-/opt/g5}"
+restart=1 force=()
+for a in "$@"; do
+  case "$a" in
+    --no-restart) restart=0 ;;
+    --force-config) force=(--force-config) ;;
+    *) echo "g5-install: unknown argument $a" >&2; exit 2 ;;
+  esac
+done
+G5_PREFIX="$prefix" "$prefix/bin/g5-config-install" "${force[@]}" --owner "$(stat -c %U:%G "$prefix")"
+units=(robotd.service g5-vision.service g5-panel.service g5-poweroff.service g5-poweroff.path)
+changed=0
+for u in "${units[@]}"; do
+  if ! cmp -s "$prefix/systemd/$u" "/etc/systemd/system/$u"; then
+    install -m 644 "$prefix/systemd/$u" "/etc/systemd/system/$u"
+    echo "installed /etc/systemd/system/$u"
+    changed=1
+  fi
+done
+if [ "$changed" = 1 ]; then systemctl daemon-reload; fi
+systemctl enable --quiet robotd.service
+systemctl enable --quiet g5-panel.service
+systemctl enable --quiet g5-vision.service
+systemctl enable --quiet g5-poweroff.path
+if [ "$restart" = 1 ]; then
+  systemctl restart robotd.service
+  systemctl restart g5-vision.service       # camera stays closed until vision is on or a viewer connects
+  systemctl restart g5-panel.service       # clears /run/g5-panel (any old power-off request)
+fi
+systemctl start g5-poweroff.path            # never restart g5-poweroff.service here: it powers off
+# TA card kit (pi/bringup/pi/g5-ta-kit): install its boot units when the deploy shipped it.
+if [ -f "$prefix/bin/g5-ta-kit" ]; then
+  sh "$prefix/bin/g5-ta-kit" --install || echo "g5-install: g5-ta-kit --install failed" >&2
+fi
+sleep 1
+for u in "${units[@]}"; do
+  printf '%-20s %-9s %s\n' "$u" "$(systemctl is-active "$u" || true)" "$(systemctl is-enabled "$u" 2>/dev/null || true)"
+done
+cat "$prefix/VERSION" 2>/dev/null || true

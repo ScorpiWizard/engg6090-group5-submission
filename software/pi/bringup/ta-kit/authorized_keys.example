@@ -1,0 +1,3 @@
+# One SSH public key per line, e.g. the contents of ~/.ssh/id_ed25519.pub
+# Lines starting with # are ignored. Rename this file to: authorized_keys
+ssh-ed25519 AAAA...replace-with-your-public-key... ta@laptop

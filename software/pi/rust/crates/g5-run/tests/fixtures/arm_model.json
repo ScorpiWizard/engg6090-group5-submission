@@ -1,0 +1,268 @@
+{
+ "version": 1,
+ "_note": "TEST FIXTURE for the g5-run model-mode tests (own pose names, independent of robot.toml). NOT the real arm: the real model is config/arm_model.json (geometry agent). Numbers are rough.",
+ "frame": "robot frame mm: origin on the floor under the axle midpoint, +x right, +y forward, +z up",
+ "us_per_deg": 11.111,
+ "pulse_limits": [
+  400,
+  2700
+ ],
+ "joints": [
+  {
+   "name": "base",
+   "ch": 0,
+   "zero_us": 2100,
+   "sign": 1,
+   "min_us": 1200,
+   "max_us": 2700,
+   "origin": [
+    9.5,
+    106.25,
+    39
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "confidence": "estimate"
+  },
+  {
+   "name": "shoulder",
+   "ch": 1,
+   "zero_us": 1500,
+   "sign": -1,
+   "min_us": 900,
+   "max_us": 2400,
+   "origin": [
+    0,
+    0,
+    109.25
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "confidence": "estimate"
+  },
+  {
+   "name": "elbow",
+   "ch": 2,
+   "zero_us": 1930,
+   "sign": -1,
+   "min_us": 700,
+   "max_us": 2400,
+   "origin": [
+    0,
+    0,
+    103
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "confidence": "estimate"
+  },
+  {
+   "name": "wrist",
+   "ch": 4,
+   "zero_us": 1500,
+   "sign": 1,
+   "min_us": 500,
+   "max_us": 2500,
+   "origin": [
+    0,
+    0,
+    96.5
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "confidence": "estimate"
+  },
+  {
+   "name": "wrist_roll",
+   "ch": 3,
+   "zero_us": 850,
+   "sign": 1,
+   "min_us": 500,
+   "max_us": 2500,
+   "origin": [
+    0,
+    0,
+    0
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "confidence": "estimate"
+  },
+  {
+   "name": "gripper",
+   "ch": 5,
+   "open_us": 500,
+   "closed_us": 1280,
+   "min_us": 500,
+   "max_us": 1300,
+   "confidence": "measured"
+  }
+ ],
+ "tip": {
+  "origin": [
+   0,
+   0,
+   175.1
+  ]
+ },
+ "grip_point": {
+  "origin": [
+   0,
+   0,
+   140
+  ]
+ },
+ "floor_z": 0,
+ "clearance_mm": 15,
+ "bottle": {
+  "radius_mm": 35,
+  "height_mm": 200,
+  "xy": [
+   9.5,
+   253
+  ]
+ },
+ "poses": [
+  {
+   "name": "open",
+   "say": "placeholder open",
+   "us": {
+    "base": 2100,
+    "shoulder": 1500,
+    "elbow": 1930,
+    "wrist": 1500,
+    "wrist_roll": 850,
+    "gripper": 500
+   },
+   "duration_ms": 3000,
+   "bottle": false
+  },
+  {
+   "name": "reach",
+   "say": "placeholder reach",
+   "us": {
+    "base": 2100,
+    "shoulder": 2000,
+    "elbow": 1800,
+    "wrist": 1300,
+    "wrist_roll": 850,
+    "gripper": 500
+   },
+   "duration_ms": 3000,
+   "bottle": false
+  },
+  {
+   "name": "lower",
+   "say": "placeholder lower",
+   "us": {
+    "base": 2100,
+    "shoulder": 2200,
+    "elbow": 1900,
+    "wrist": 1200,
+    "wrist_roll": 850,
+    "gripper": 500
+   },
+   "duration_ms": 2500,
+   "bottle": true
+  },
+  {
+   "name": "close",
+   "say": "placeholder close",
+   "us": {
+    "base": 2100,
+    "shoulder": 2200,
+    "elbow": 1900,
+    "wrist": 1200,
+    "wrist_roll": 850,
+    "gripper": 1280
+   },
+   "duration_ms": 1500,
+   "bottle": true
+  },
+  {
+   "name": "lift",
+   "say": "placeholder lift",
+   "us": {
+    "base": 2100,
+    "shoulder": 2000,
+    "elbow": 1800,
+    "wrist": 1300,
+    "wrist_roll": 850,
+    "gripper": 1280
+   },
+   "duration_ms": 2500,
+   "bottle": true
+  },
+  {
+   "name": "carry",
+   "say": "placeholder carry",
+   "us": {
+    "base": 2100,
+    "shoulder": 1500,
+    "elbow": 1500,
+    "wrist": 1800,
+    "wrist_roll": 850,
+    "gripper": 1280
+   },
+   "duration_ms": 3000,
+   "bottle": true
+  },
+  {
+   "name": "set_down",
+   "say": "placeholder set_down",
+   "us": {
+    "base": 2100,
+    "shoulder": 2200,
+    "elbow": 1900,
+    "wrist": 1200,
+    "wrist_roll": 850,
+    "gripper": 1280
+   },
+   "duration_ms": 3000,
+   "bottle": true
+  },
+  {
+   "name": "release",
+   "say": "placeholder release",
+   "us": {
+    "base": 2100,
+    "shoulder": 2200,
+    "elbow": 1900,
+    "wrist": 1200,
+    "wrist_roll": 850,
+    "gripper": 500
+   },
+   "duration_ms": 1500,
+   "bottle": true
+  },
+  {
+   "name": "back_off",
+   "say": "placeholder back_off",
+   "us": {
+    "base": 2100,
+    "shoulder": 1500,
+    "elbow": 1930,
+    "wrist": 1500,
+    "wrist_roll": 850,
+    "gripper": 500
+   },
+   "duration_ms": 3000,
+   "bottle": false
+  }
+ ]
+}

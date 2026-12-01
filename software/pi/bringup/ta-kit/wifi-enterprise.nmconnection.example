@@ -1,0 +1,29 @@
+# NetworkManager profile for a WPA2-Enterprise network (PEAP / MSCHAPv2,
+# e.g. eduroam or a campus network). Replace the <...> values, then rename
+# to e.g. wifi-enterprise.nmconnection
+[connection]
+id=ta-enterprise
+type=wifi
+autoconnect=true
+autoconnect-priority=40
+
+[wifi]
+mode=infrastructure
+ssid=<network name>
+
+[wifi-security]
+key-mgmt=wpa-eap
+
+[802-1x]
+eap=peap;
+phase2-auth=mschapv2
+identity=<username>
+password=<password>
+# Optional: anonymous-identity=<outer identity>
+# Optional: domain-suffix-match=<server domain>
+
+[ipv4]
+method=auto
+
+[ipv6]
+method=auto

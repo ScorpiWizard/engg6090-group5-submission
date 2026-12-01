@@ -1,0 +1,16 @@
+# every auto/assisted run folder of 2026-11-27 evening local (ids UTC); scored_s = last run_state.scored_s; maze_legs_done = in1..in8, rt1..rt8 legs Done (16 = full route)
+run,local_start,mode,git_rev,legs_done,legs_sent,maze_legs_done,total_s,scored_s,red_wait_s,grab,ended,last_message
+20261127-192702-auto,2026-11-27 14:27,auto,1f1244e,2,4,1,18.234,12.0,0.0,not reached,failed (runner),
+20261127-215650-auto,2026-11-27 16:56,auto,1f1244e,0,1,0,6.991,1.3,0.0,not reached,STOP button (panel),
+20261127-215715-auto,2026-11-27 16:57,auto,1f1244e,8,8,4,64.625,31.4,0.0,not reached,"aborted (Stop run, panel)",traffic light unknown: waiting
+20261127-225546-assisted,2026-11-27 17:55,assisted,ad2f7dc,37,39,16,217.285,203.2,0.0,"done, set down",finished,deposit: setting the bottle down
+20261127-230142-auto,2026-11-27 18:01,auto,ad2f7dc,35,36,16,169.657,155.6,0.0,"done, set down",finished,deposit: setting the bottle down
+20261127-232445-auto,2026-11-27 18:24,auto,3b1d4b1,20,21,8,112.603,97.6,11.1,done (carried),"aborted (Stop run, panel)",
+20261127-232800-auto,2026-11-27 18:28,auto,3b1d4b1,37,39,16,182.432,154.4,13.8,"done, set down",finished,deposit: setting the bottle down
+20261127-234811-auto,2026-11-27 18:48,auto,3b1d4b1,8,9,4,66.059,29.7,24.2,not reached,stopped by hand,"red wait with no lamp in view for 20 s: check the light, Resume to go"
+20261127-235025-auto,2026-11-27 18:50,auto,3b1d4b1,8,8,4,180.547,35.7,131.0,not reached,stopped by hand,"red wait with no lamp in view for 20 s: check the light, Resume to go"
+20261127-235358-auto,2026-11-27 18:53,auto,3b1d4b1,12,13,6,46.661,42.9,0.0,not reached,"aborted (Stop run, panel)",
+20261127-235512-auto,2026-11-27 18:55,auto,3b1d4b1,8,9,4,166.815,28.9,24.5,not reached,robot service restarted,"red wait with no lamp in view for 20 s: check the light, Resume to go"
+20261128-000143-auto,2026-11-27 19:01,auto,259e28d,8,9,4,53.081,29.3,21.6,not reached,stopped by hand,"red wait with no lamp in view for 20 s: check the light, Resume to go"
+20261128-000350-auto,2026-11-27 19:03,auto,259e28d,37,39,16,179.581,165.4,0.0,"done, set down",finished,deposit: setting the bottle down
+20261128-001132-auto,2026-11-27 19:11,auto,6d766b3,37,40,16,172.185,153.9,4.0,"done, set down",finished,deposit: setting the bottle down

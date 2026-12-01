@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Pi side: flash the ESP32-S3 over /dev/esp32 with espflash, pausing robotd (it owns the port).
+# usage: g5-flash-esp32 [--monitor] [--port DEV] [--keep-stopped] FIRMWARE.elf [-- extra espflash args]
+#   --monitor       stay attached after flashing (espflash monitor; Ctrl-C to leave).
+#                   With the normal firmware the port carries binary frames, so the monitor
+#                   is only readable with a firmware built with its debug-log feature.
+#   --keep-stopped  leave robotd stopped afterwards
+set -euo pipefail
+port=/dev/esp32 monitor=0 keep=0 elf="" extra=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --monitor) monitor=1 ;;
+    --port) port="${2:?--port needs a device}"; shift ;;
+    --keep-stopped) keep=1 ;;
+    --) shift; extra=("$@"); break ;;
+    -h|--help) sed -n '2,7p' "$0"; exit 0 ;;
+    -*) echo "unknown option: $1" >&2; exit 2 ;;
+    *) elf="$1" ;;
+  esac
+  shift
+done
+[ -n "$elf" ] || { echo "usage: g5-flash-esp32 [--monitor] [--port DEV] FIRMWARE.elf" >&2; exit 2; }
+[ -f "$elf" ] || { echo "no such file: $elf" >&2; exit 1; }
+[ "$(head -c 4 "$elf" | od -An -tx1 | tr -d ' \n')" = 7f454c46 ] || { echo "$elf is not an ELF file" >&2; exit 1; }
+espflash="$(command -v espflash || echo /usr/local/bin/espflash)"
+[ -x "$espflash" ] || { echo "espflash not installed (just pi-provision installs it)" >&2; exit 1; }
+[ -e "$port" ] || { echo "$port not found: is the ESP32 UART port plugged into the Pi?" >&2; exit 1; }
+
+was_active=0
+if systemctl is-active --quiet robotd 2>/dev/null; then was_active=1; fi
+restore() {
+  if [ "$was_active" = 1 ] && [ "$keep" = 0 ]; then
+    echo "==> starting robotd" >&2
+    sudo -n systemctl start robotd || echo "warning: could not start robotd" >&2
+  fi
+}
+trap restore EXIT
+if [ "$was_active" = 1 ]; then
+  echo "==> stopping robotd (frees $port)" >&2
+  sudo -n systemctl stop robotd
+fi
+args=(flash --port "$port")
+[ "$monitor" = 1 ] && args+=(--monitor)
+echo "==> $espflash ${args[*]} ${extra[*]} $elf" >&2
+"$espflash" "${args[@]}" "${extra[@]}" "$elf"

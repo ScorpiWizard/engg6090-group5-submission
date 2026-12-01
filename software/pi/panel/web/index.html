@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>G5 robot panel</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="arm.css">
+</head><body>
+<header id="top">
+  <b class="brand">G5</b>
+  <span class="pill" id="p-robotd">robotd: ?</span>
+  <span class="pill" id="p-link">link: ?</span>
+  <span class="pill" id="p-mot">motors off</span>
+  <span class="pill" id="p-srv">servos off</span>
+  <span class="pill" id="p-run">run: idle</span>
+  <span class="pill" id="p-drv">view only</span>
+  <!-- secondary pills: shown when bad, on wide screens, or after "more" -->
+  <span id="pills-more">
+    <span class="pill" id="p-sse">page: connecting</span>
+    <span class="pill" id="p-wd">watchdog</span>
+    <span class="pill" id="p-age">telemetry: none</span>
+    <span class="pill" id="p-fw">fw: ?</span>
+    <span class="pill" id="p-feat">features: ?</span>
+  </span>
+  <button id="pills-btn" title="Show / hide more status (page stream, watchdog, telemetry age, firmware, features)">more</button>
+  <button id="claim">Take control</button>
+  <button id="stop" title="Stop motors and legs, limp servos (Space / Esc)">STOP</button>
+</header>
+<nav id="tabbar">
+  <button data-tab="run">Run</button>
+  <button data-tab="drive">Drive</button>
+  <button data-tab="camera">Camera</button>
+  <button data-tab="status">Pi + link</button>
+  <button data-tab="runs">Runs</button>
+  <button data-tab="calib">Calibration</button>
+  <button data-tab="test">Test</button>
+  <button data-tab="arm">Arm</button>
+  <span id="ticker" title="Last log line. Click to open the log."></span>
+  <button id="log-btn" title="Show / hide the log">Log <span id="log-errs" hidden></span></button>
+</nav>
+<div id="tabs">
+  <div class="tab" id="tab-run"></div>
+  <div class="tab" id="tab-drive"></div>
+  <div class="tab" id="tab-camera"></div>
+  <div class="tab" id="tab-status"></div>
+  <div class="tab" id="tab-runs"></div>
+  <div class="tab" id="tab-calib"></div>
+  <div class="tab" id="tab-test"></div>
+  <div class="tab" id="tab-arm"></div>
+</div>
+<section id="logbox" class="drawer" hidden>
+  <div class="row"><b>Log</b> <small>last 300 lines</small><input type="text" id="filter" placeholder="filter"><label><input type="checkbox" id="pause"> pause</label><label><input type="checkbox" id="show-telem"> show telemetry</label><button id="clear">Clear</button><button id="log-close" title="Hide the log">Close</button></div>
+  <div id="log"></div>
+</section>
+<script src="core.js" defer></script>
+<script src="test.js" defer></script>
+<script src="run.js" defer></script>
+<script src="drive.js" defer></script>
+<script src="status.js" defer></script>
+<script src="runs.js" defer></script>
+<script src="calib.js" defer></script>
+<script src="armsim.js" defer></script>
+<script src="armteach.js" defer></script>
+<script src="arm.js" defer></script>
+</body></html>

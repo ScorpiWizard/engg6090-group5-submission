@@ -1,0 +1,55 @@
+# OS files
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+
+# Rust build output
+target/
+
+# Node
+node_modules/
+
+# Backups and tool caches
+*.bak
+*.bak-*
+.impeccable/
+
+# Logs
+*.log
+logs/
+
+# Local secrets
+secrets/
+.env
+.env.*
+*.local.*
+
+# Leak check: private word list stays on the local machine
+tools/leak-check/private-words.txt
+private-words*.txt
+
+# Real TA kit files (Wi-Fi, keys, Tailscale auth key): only the *.example templates are tracked
+**/ta-kit/wifi.txt
+**/ta-kit/*.nmconnection
+**/ta-kit/tailscale.key
+**/ta-kit/authorized_keys
+**/ta-kit/panel-lan
+**/g5/ta/*
+!**/g5/ta/*.example

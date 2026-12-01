@@ -1,0 +1,11 @@
+[package]
+name = "g5-motion"
+version = "0.1.0"
+edition = "2021"
+description = "Device-side motion logic for the Group 5 robot: params, odometry, wheel speed PI, gyro heading, wall estimator, turns, legs, safety (no_std, no alloc)"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[dependencies]
+g5-protocol = { path = "../protocol" }
+libm = "0.2"

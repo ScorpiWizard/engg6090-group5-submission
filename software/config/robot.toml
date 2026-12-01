@@ -1,0 +1,395 @@
+# robot.toml — every number about THIS robot in one place (Group 5 maze robot).
+# Edit here, not in code. robotd loads it at start (--config, default /opt/g5/config/robot.toml,
+# fallback: the repo's config/robot.toml) and pushes every ESP32-side key to the ESP32 (SetParam)
+# after each matching Hello; legs/drive wait until all are acked. Live edits: panel or API
+# {"t":"param",...}; {"t":"params_save"} writes this file in place (comments kept, backup made).
+#
+# Comment format on every key:  unit | source | measure: P<n> (procedure in
+# (design notes) section 3) or "tuning".
+# Units: mm, mm/s, deg, deg/s, s, ms, duty 0..1. Angles + = counter-clockwise (left).
+# Robot frame: origin floor under the axle midpoint, +X right, +Y forward, +Z up.
+#
+# ESP32-SIDE sections (drive, speed, heading, wall, turn, limits, safety, imu, tof.*): key names
+# are exactly g5_protocol::Param::name() (protocol/src/param.rs). Defaults there = values here.
+# A key here that the protocol does not know is NOT pushed (robotd warns; a robotd test checks
+# both lists match). Everything else is Pi-side (vision, run logic, arm macro, panel).
+
+schema = 1
+robot_name = "g5-robot"
+
+# ============================== ESP32 side ==============================
+
+[drive]
+wheel_diameter_left_mm  = 67.52   # mm | left wheel effective diameter: 2026-11-24 drive 72 cm back + forward from a wall, front ToF = truth, runs 67.59/67.45 (absorbs any counts_per_rev error) | measure: P3
+wheel_diameter_right_mm = 67.93   # mm | right, same test, runs 68.12/67.74 | measure: P3
+track_width_mm          = 268.7   # mm | effective (incl. scrub, lab concrete): 2026-11-24 3-turn spin vs camera board = 277.1 at 69.85 mm wheels, rescaled to the new diameters | measure: P4
+counts_per_rev_left     = 560.0   # counts | encoder counts per wheel rev, x4 decode (7 PPR x 20:1 x 4 est; P2) | measure: P2
+counts_per_rev_right    = 560.0   # counts | same, right (P2) | measure: P2
+motor_sign_left         = 1.0     # sign | +1/-1: raw duty sign that drives the left wheel forward (P1; measured 2026-11-24 after the L/R pin swap) | measure: P1
+motor_sign_right        = 1.0     # sign | +1/-1, right (P1; measured 2026-11-24 after the L/R pin swap) | measure: P1
+encoder_sign_left       = -1.0    # sign | +1/-1: raw count direction for left forward (P1; hand turn 2026-11-24) | measure: P1
+encoder_sign_right      = 1.0     # sign | +1/-1, right (P1; hand turn 2026-11-24) | measure: P1
+motor_trim_left         = 1.0     # ratio | duty gain left, equalises L/R motors (P6) | measure: P6
+motor_trim_right        = 1.0     # ratio | duty gain right (P6) | measure: P6
+deadband_left           = 0.0     # duty 0..1 | left /duty/ below this is sent as 0 (P5) | measure: P5
+deadband_right          = 0.0     # duty 0..1 | right /duty/ below this is sent as 0 (P5) | measure: P5
+ks                      = 0.12    # duty 0..1 | static feedforward duty when moving (est; duty sweep) | measure: P5 (duty sweep)
+kv                      = 1.3     # duty per m/s | velocity feedforward (est from 225 rpm no-load; duty sweep) | measure: P5 (duty sweep)
+duty_slew_per_s         = 8.0     # duty/s | max duty change per second (wheel slip guard) | measure: tuning
+max_duty                = 1.0     # duty 0..1 | hard clamp on /duty/ from the loops | measure: tuning
+
+[speed]
+kp           = 0.4     # duty per m/s | wheel speed PI proportional gain | measure: tuning (wheel speed step, no overshoot > 10 %)
+ki           = 4.0     # duty per m | wheel speed PI integral gain | measure: tuning (wheel speed step, no overshoot > 10 %)
+i_max        = 0.25    # duty 0..1 | integrator clamp | measure: tuning (wheel speed step, no overshoot > 10 %)
+filter_alpha = 0.3     # 0..1 | EMA weight of the new wheel speed sample | measure: tuning (wheel speed step, no overshoot > 10 %)
+
+[heading]
+kp              = 5.0     # 1/s | yaw rate command per rad of heading error | measure: tuning (2 m heading hold, end error < 1 deg)
+kd              = 0.0     # s | gyro rate damping | measure: tuning (2 m heading hold, end error < 1 deg)
+max_rate_dps    = 90.0    # deg/s | clamp on the heading loop yaw rate | measure: tuning (2 m heading hold, end error < 1 deg)
+slew_dps2       = 720.0   # deg/s^2 | yaw rate command slew | measure: tuning (2 m heading hold, end error < 1 deg)
+wall_trim_tau_s = 3.0     # s | pull the heading toward the leg axis while centred and parallel to both walls (0 = off) | measure: tuning (2 m heading hold, end error < 1 deg)
+snap_deg        = 90.0    # deg | leg axis = heading rounded to this grid (maze is square to ZeroHeading); 0 = off | measure: tuning (2 m heading hold, end error < 1 deg)
+snap_window_deg = 2.5     # (was 5.0. Was tied to g5-run MIN_APPROACH_TURN_DEG (run-logic audit, sim 68 -> 84.5 %); since the approach and the drive-in are object-stop legs, which never snap, it is not any more: MIN_APPROACH_TURN_DEG is 1 since 2026-11-26) # deg | snap the leg axis to the grid only when the start heading is this close to it; else hold the current heading (bottle approach keeps its aim) | core 807c24e | measure: tuning
+
+[wall]
+lookahead_mm    = 300.0   # mm | lookahead distance: heading offset = atan(e / lookahead) | measure: tuning (2 m corridor wall follow)
+max_angle_deg   = 20.0    # deg | clamp on the wall loop heading offset | measure: tuning (2 m corridor wall follow)
+corridor_mm     = 500.0   # mm | corridor width (lab manual via arena.md) | measure: maze tape (robot day)
+sum_tol_mm      = 40.0    # mm | both walls valid only if Xl + Xr is within this of corridor_mm | measure: tuning (2 m corridor wall follow)
+jump_mm         = 40.0    # mm | jump gate: a step larger than this is held | measure: tuning (2 m corridor wall follow)
+jump_hold       = 2.0     # samples | samples to hold a jump before accepting it | measure: tuning (2 m corridor wall follow)
+valid_n         = 3.0     # samples | good samples to enter / bad samples to leave valid | measure: tuning (2 m corridor wall follow)
+min_mm          = 5.0     # mm | readings below are 'no target' | measure: tuning (2 m corridor wall follow)
+max_mm          = 1200.0  # mm | readings above are 'no target' | measure: tuning (2 m corridor wall follow)
+open_mm         = 350.0   # mm | axle-to-wall distance above which a side counts as open | measure: tuning (2 m corridor wall follow)
+e_filter        = 0.5     # 0..1 | EMA weight on the lateral error | measure: tuning (2 m corridor wall follow)
+ki              = 0.0     # rad per mm s | integral on lateral error (0 = off) | measure: tuning (2 m corridor wall follow)
+slow_err_mm     = 80.0    # mm | slow down when /e/ exceeds this | measure: tuning (2 m corridor wall follow)
+slow_angle_deg  = 15.0    # deg | slow down when /heading error/ exceeds this | measure: tuning (2 m corridor wall follow)
+slow_speed_mm_s = 150.0   # mm/s | speed cap while slowed | measure: tuning (2 m corridor wall follow)
+blend_ms        = 200.0   # ms | ramp the lateral error in after a mode change | measure: tuning (2 m corridor wall follow)
+
+[turn]
+lead_ms         = 140.0   # ms | turn profile uses yaw predicted this far ahead (cancels motor lag) | 2026-11-24 motor step at 50 % raw duty: 63 % of rate after 139 ms (+-50 ms telemetry) | measure: tuning (90 deg overshoot)
+max_rate_dps      = 120.0   # deg/s | turn profile peak yaw rate | measure: tuning (90/180 x20, log end error)
+accel_dps2        = 360.0   # deg/s^2 | turn profile accel / decel | measure: tuning (90/180 x20, log end error)
+kp                = 6.0     # 1/s | turn end P gain on remaining angle | measure: tuning (90/180 x20, log end error)
+min_rate_dps      = 25.0    # deg/s | minimum yaw rate while /err/ > tolerance | measure: tuning (90/180 x20, log end error)
+tolerance_deg     = 0.5     # deg | settled when /err/ below this | 2026-11-24: 1.0 left every 90 deg turn 0.6-0.9 deg short; 0.5 -> 0.1-0.5 short, ~2 s per turn | measure: tuning (90/180 x20, log end error)
+settle_rate_dps   = 5.0     # deg/s | and /rate/ below this | measure: tuning (90/180 x20, log end error)
+settle_ms         = 100.0   # ms | for this long | measure: tuning (90/180 x20, log end error)
+gyro_mismatch_deg = 15.0    # deg | gyro vs encoder heading gap that means the gyro is bad | measure: tuning (90/180 x20, log end error)
+scan_rate_dps     = 20.0    # deg/s | ScanAim sweep rate when the leg's speed is 0 (+-12 deg takes ~5 s) | core 6076e5c | measure: tuning (bottle scan)
+scan_obj_r_mm     = 55.0    # mm | largest object radius ScanAim reports as found; a wider closest run (a wall) ends SensorLost. 40 -> 55 (2026-11-26): the raised bottle's stand (Lysol canister, r 52.5) is what the front ToF sweeps; a wall's run is still ~2x wider | safety review; raised-pick report | measure: -
+spin_clear_mm     = 30.0    # mm | Turn / ScanAim rotation stops TooClose when a side ToF reads below this (tof.range_trusted = 1) | safety review | measure: tuning
+scan_band_mm      = 15.0    # mm | ScanAim aims at the centre of the readings within this of the closest one (bottle centre, not its edge) | core 6076e5c | measure: tuning (bottle scan)
+
+[limits]
+leg_max_dist_default_mm = 3000.0 # mm | max distance of a leg sent with max_dist_mm 0 | core | measure: -
+accel_mm_s2      = 600.0   # mm/s^2 | forward speed ramp up | measure: tuning
+decel_mm_s2      = 500.0   # mm/s^2 | ramp down and stop profiles | measure: tuning
+max_speed_mm_s   = 820.0   # mm/s | full motor speed: 225 rpm no-load x 219.4 mm wheel circumference (est; the team 2026-11-24: driving may use 100 %); route/auto speeds stay lower | measure: tuning (duty sweep top speed)
+max_turn_dps     = 355.0   # deg/s | matches full speed: 2 x 820 mm/s / 264 mm track (est) | measure: tuning
+min_speed_mm_s   = 60.0    # mm/s | floor speed at the end of a stop profile | measure: tuning
+drive_ttl_max_ms = 500.0   # ms | upper clamp on Drive ttl_ms | measure: tuning
+leg_timeout_max_ms = 30000.0   # ms | upper clamp on every leg timeout (leg ends even if the Pi is gone) | safety review 2026-11-24 | measure: tuning
+object_speed_mm_s = 60.0   # mm/s | max speed of a StopCond::Object leg (bottle approach creep) | core 807c24e | measure: tuning
+reverse_max_mm    = 300.0   # mm | longest Reverse leg (no rear sensor); longer = BadArgument | core 6076e5c | measure: -
+reverse_speed_mm_s = 120.0  # mm/s | speed cap of a Reverse leg | core 6076e5c | measure: tuning
+
+[safety]
+wrong_dir_ms      = 150.0   # ms | a wheel turning against its command this long stops everything (FaultCode::WrongDirection) | core | measure: tuning
+link_lost_max_mm  = 600.0   # mm | link lost mid-leg: the leg ends after at most this much more travel | core (param.rs) | measure: -
+front_stop_mm     = 35.0    # mm | front ToF (corrected) below this = emergency stop, any mode. 25 -> 35 (front-pad 2026-11-27, with route.toml corner stops raised to >= 270): nose ~3-7 mm ahead of the ToF. Ceiling: every front_wall leg ends Done at reading mm - 211.8 + stop_tol 5 BEFORE this fires, so front_stop <= min front_wall mm - 225 (270 -> 45; sim fs45 with 250 legs = 400/400 TooClose at in1); real runs coasted 4-16 mm past the target (in2 270 ended at 41-42 vs 58), so 35 keeps ~7 mm under a 16 mm overshoot on a 270 leg. Bottle approach is not affected: Stop::Object after a ScanAim / ObjectConfirmed use object_stop_mm | measure: tuning
+object_stop_mm    = 5.0     # mm | front emergency threshold during a StopCond::Object leg (bottle approach) | core 807c24e | measure: P-bottle
+side_stop_mm      = 30.0    # mm | side ToF (corrected) below this = too close | measure: tuning
+too_close_enable  = 1.0     # bool | 1 = side too-close veto + front-lost clamp on (front braking is always on while tof.range_trusted = 1; core 767f6cd). robotd's interlocks too_close switches it; auto/assisted runs turn it back on | measure: -
+sensor_timeout_ms = 150.0   # ms | ToF value older than this is invalid | measure: tuning
+stall_duty        = 0.5     # duty 0..1 | stall if /duty/ above this ... | measure: tuning
+stall_ms          = 600.0   # ms | ... with no counts for this long | measure: tuning
+latency_ms        = 150.0   # ms | sensor + loop latency added to the front stop distance (all stop profiles: front_wall, distance, object, front cap). 50 -> 150 (front-pad 2026-11-27): motor lag 139 ms ([turn] lead_ms step test) + ToF lag 20 ms ([tof] lag_ms); real auto run 20261127-215715 kept 80-140 mm/s at the leg end and coasted 10-17 mm past the target (in2 270 -> axle ~255). Brakes earlier, same stop point; sim +3 s per run | measure: auto run log: wheel speed at leg Done ~60 mm/s, final front reading within 5 mm of the target
+sensor_lost_ms    = 500.0   # ms | a leg that needs a sensor ends SensorLost after this long without it | measure: tuning
+
+[imu]
+gyro_sat_dps    = 490.0   # deg/s | raw |gyro| at or above this = saturated sample, encoder yaw used for that tick (BMI270 +-500 dps) | core | measure: -
+mount_roll_deg  = -6.03   # deg | IMU board roll vs robot (180 = upside down) | 2026-11-24 calib tilt on the lab floor (stand read -5.6 too: the board sits crooked) | measure: P7
+mount_pitch_deg = 1.09    # deg | IMU board pitch vs robot | 2026-11-24 calib tilt | measure: P7
+mount_yaw_deg   = 0.0     # deg | IMU board yaw vs robot (no effect on z rate; P8) | measure: P8
+gyro_bias_dps   = 0.0119  # deg/s | z gyro bias, sensor frame | 2026-11-24 10 s still (noise 0.05) | measure: P7 (GyroCalibrate)
+gyro_scale      = 0.98375 # ratio | z gyro scale | 2026-11-24 3-turn spin, ArUco board seen by the camera = truth, 4 checks 0.9834-0.9841 | measure: P8
+zupt_ms         = 300.0   # ms | re-estimate bias when still this long with motors off (0 = off) | measure: tuning
+timeout_ms      = 100.0   # ms | no gyro sample for this long = IMU lost (encoder yaw takes over) | measure: tuning
+
+[tof]
+range_trusted = 1.0 # 0/1 | 1 = ToF ranges are real distances (protective film removed): enables ToF legs and the ToF safety vetoes | film off + calib tof 2026-11-24 | measure: remove the film, check a 300 mm reading, then set 1
+fov_deg       = 18.0 # deg | front ToF full field of view: an object's ScanAim run is this much wider than the object | safety review | measure: robot day (scan a bottle, compare run width)
+lag_ms        = 20.0 # ms | front ToF reading age vs the heading it is logged with; ScanAim shifts sample headings by rate x this | core 846d167 | measure: robot day (scan a bottle both ways, align the two sweeps)
+
+[tof.left]
+offset_mm = -4.0    # mm | added after scale | calib tof 2026-11-24: box at 100/200/400 read 104/204/404 | measure: P10
+scale     = 1.0     # ratio | (P10) | measure: P10
+x_mm      = -100.0  # mm | sensor x (CAD rc5) | measure: P10 (tape from the axle line)
+y_mm      = 60.0    # mm | sensor y (CAD rc5) | measure: P10 (tape from the axle line)
+yaw_deg   = 90.0    # deg | beam yaw, CCW+ from +Y (looks -X) | measure: P10 (min-distance rotation)
+
+[tof.front]
+offset_mm = -1.5    # mm | calib tof 2026-11-24: 102/202/403, fit error 0.2 mm | measure: P10
+scale     = 0.9964  # ratio | calib tof 2026-11-24 | measure: P10
+x_mm      = 0.0     # mm | (CAD rc5) | measure: P10 (tape from the axle line)
+y_mm      = 211.8   # mm | (CAD rc5) | measure: P10 (tape from the axle line)
+yaw_deg   = 0.0     # deg | (looks +Y) | measure: P10 (min-distance rotation). g5-run's centre scan (2026-11-26) trims the heading by yaw x ~0.5 after centring the beam on the stand, so the claw line goes through the stand centre: jaws land consistently X mm LEFT of the bottle centre -> about -X/4 deg (RIGHT -> +X/4); also feeds the ESP32 wall geometry
+
+[tof.right]
+offset_mm = 3.9     # mm | calib tof 2026-11-24: 97/200/402 (a retry at 100 mm read 100: hand placement, ~2 mm) | measure: P10
+scale     = 0.9845  # ratio | calib tof 2026-11-24 | measure: P10
+x_mm      = 100.0   # mm | (CAD rc5) | measure: P10 (tape from the axle line)
+y_mm      = 60.0    # mm | (CAD rc5) | measure: P10 (tape from the axle line)
+yaw_deg   = -90.0   # deg | (looks +X) | measure: P10 (min-distance rotation)
+
+[leg]
+default_speed_mm_s = 250.0   # mm/s | speed for a leg with speed_mm_s = 0 | measure: tuning
+default_timeout_ms = 30000.0 # ms | timeout for a forward leg with timeout_ms = 0 (turns: 1500 + 15 ms/deg) | measure: tuning
+stop_tol_mm        = 5.0     # mm | Distance / FrontWall stop: done when the remaining distance is below this | measure: tuning
+brake_ms           = 300.0   # ms | brake (both low) this long after a stop, then coast | measure: tuning
+settle_ms = 150.0 # ms | 2026-11-27 speed plan #4: 250 -> 150 | standstill before a turn (brake; gyro bias re-estimated meanwhile) | core 807c24e | measure: tuning
+
+# =============================== Pi side ================================
+
+[tof_mount]
+mux_channel    = [3, 1, 0] # PCA9546 ch for [left, front, right] | as built, confirmed on the robot 2026-11-24 (hand over each sensor); copy of esp32/src/config/mod.rs TOF_MUX_CH, which is authoritative (info only, nothing reads this key) | measure: -
+front_tilt_deg = 4.0       # deg up | CAD rc5 FRONT_TOF_TILT (R-21 wants 3..5) | measure: P10
+timing_budget_ms = 20      # ms | copy of esp32/src/config/mod.rs TOF_BUDGET_MS (20 since 2026-11-24; info only, nothing reads this key) | measure: tuning
+
+[robot]
+body_width_mm   = 298.5 # mm, incl. USB pod | the team CAD files | measure: tape
+spin_radius_mm  = 219.0 # mm, arm tucked | rc5 layout.py ARM_Y comment (control note s.3) | measure: tape
+caster_y_mm     = 177.0 # mm | rc5 layout.py CASTER_Y | measure: tape
+nose_y_mm       = 215.0 # mm ahead of the axle, front of the chassis nose (grab stop keeps the bottle off it) | sim finding 26, est | measure: tape (axle to nose)
+
+[camera]
+# Pi Camera Module 3 (IMX708). Pose of the lens centre in the robot frame.
+x_mm          = 80.0   # mm | CAD rc5 layout.py:77 CAMERA_XYZ | measure: P11
+y_mm          = 102.0  # mm | CAD rc5 layout.py:77 | measure: P11
+z_mm          = 112.0  # mm | CAD rc5 / A-final README (housing v2b says 108: which is printed?) | measure: P11
+pitch_deg     = 0.0    # deg, + = looks up | CAD (level) | measure: P12
+yaw_deg       = 2.0    # deg, + = looks left | 2026-11-24: 8 straight-leg stops toward an ArUco board 1.1-0.4 m, fit 1.5-2.6 (distance to the board not known exactly): +-0.7 | measure: P12
+roll_deg      = 0.0    # deg | CAD | measure: P12
+rotate_deg    = 0      # 0 or 180: image rotation after capture | camera-v2 ribbon edge up/down unknown | measure: P11
+flip_h        = false  # bool | - | measure: P11
+flip_v        = false  # bool | - | measure: P11
+sensor_w      = 1536   # px | pi/python camera.py PI_SENSOR_SIZE | measure: fixed
+sensor_h      = 864    # px | camera.py | measure: fixed
+out_w         = 320    # px | camera.py PI_SIZE | measure: fixed
+out_h         = 180    # px | camera.py PI_SIZE | measure: fixed
+hfov_deg      = 46.8   # deg | the 1536x864 IMX708 mode is a 3072x1728 CROP (rpicam-hello --list-cameras), so 2/3 of the 66 deg width; measured 47.2 from ArUco markers (vision snapshot vs full still) 2026-11-24 | measure: P12
+vfov_deg      = 27.4   # deg | same crop: 2 x atan(90 / 369.6) | measure: P12
+fx_px         = 369.6  # px at out_w | 160 / tan(23.4 deg) (crop mode; measured 365.8) | measure: P12
+fy_px         = 369.6  # px | same | measure: P12
+cx_px         = 160.0  # px | image centre, est | measure: P12
+cy_px         = 90.0   # px | image centre, est | measure: P12
+k1            = 0.0    # - | estimate (no distortion model) | measure: P12 (optional)
+k2            = 0.0    # - | estimate | measure: P12 (optional)
+lens_position = 2.0    # dioptre | camera.py default | measure: tuning at 0.5 m
+bearing_offset_deg = 0.0 # deg, added to pixel bearing | estimate | measure: P12
+
+[camera.light]
+# Traffic-light detector (pi/python traffic_light.py LightConfig defaults). ROI in pixels of the
+# UPRIGHT 320x180 frame (after rotate/flip); w/h 0 = full frame.
+roi_x            = 0        # px | none yet | measure: P13
+roi_y            = 0        # px | none yet | measure: P13
+roi_w            = 320      # px, 0 = full | whole width: the lamp hole can sit at the left edge (230142-auto) | light-tune-2 2026-11-27 | measure: P13
+roi_h            = 150      # px, 0 = full. 150: the lamp spans y 3-133 at the wait and on the in5 drive (runs 20261127-*); cuts the floor band where a close green object (225546 vision ts 495) made a false green | light-tune-2 2026-11-27 | measure: P13
+red_hues         = [0, 10, 110, 135, 160, 179] # OpenCV hue ranges. 110-135 added: the real ball lamp's red reads BLUE-VIOLET on this camera (H 117-126, S 70-103, V 254, white core) in runs 20261127-225546-assisted (vision ts 322-326) and -230142-auto (665-670). Any non-green lamp blob = STOP | light-tune 2026-11-27 | measure: P13
+green_hues       = [20, 85] # OpenCV hue. 33 -> 20: close up (red-light stop spot) the green lamp centre over-exposes to YELLOW H 25-32, S ~253 inside a lime ring (calib-log/light-photos-20261127/green-*.jpg); green_core_* keeps yellow objects out | light-close-green 2026-11-27. 45 -> 33: the real lamp green reads lime H 35-41, S 210-254 (runs 20261127-215715-auto, -225546-assisted, -230142-auto); min_area_frac drops the small yellow-green ball | light-tune 2026-11-27. Earlier: 45-85, was 40-90: 2026-11-27 frames had a yellow-green ball (hue 33-40) and a teal bin label / ceiling glare (87-90) near the old range's ends; a green LED reads ~55-75 | light-cam 2026-11-27 (runs/20261127-*) | measure: P13
+green_core_hues  = [33, 85] # OpenCV hue: the lime ring. A green blob needs >= green_core_min_share of its coloured pixels here (close lamp photo: 0.21) | light-close-green 2026-11-27 | measure: P13
+green_core_min_share = 0.10 # 0..1. Drops yellow strays (H 20-32, runs 20261124-202445: up to 0.65 conf without it) | light-close-green 2026-11-27 | measure: P13
+s_min            = 60       # 0..255. 100 -> 60: the lamp violet ring is S 70-103 | light-tune 2026-11-27 | measure: P13
+v_min            = 150      # 0..255 | traffic_light.py | measure: P13
+blob_mean_v_min  = 150      # 0..255. 190 -> 150: the lamp green blob mean V is 163-211 | light-tune 2026-11-27 | measure: P13
+min_area_frac    = 0.02     # of the ROI (960 px at 320x150, r ~17 px). 0.0005 -> 0.02: the lamp at the wait is 3000-10000 px; every false blob in the 7566 frames of 2026-11-27 was smaller | light-tune 2026-11-27 | measure: P13
+max_area_frac    = 0.25     # of frame | traffic_light.py | measure: P13
+min_circularity  = 0.60     # 0..1. 0.70 -> 0.60: the lamp sits low in its wall hole, the dark lower rim cuts the disc (circ 0.62-0.76) | light-tune 2026-11-27 | measure: P13
+max_extent       = 0.85     # blob area / bbox area above this = box-shaped (label, sticker), dropped; pixel discs 0.6-0.79 | light-cam 2026-11-27 | measure: P13
+reject_edge      = true     # drop blobs touching the frame/ROI edge (cut off: shape unknown); 10 of 27 false greens on 2026-11-27 were edge glare | light-cam 2026-11-27 | measure: -
+edge_margin_px   = 1        # px: "touching" = bbox within this of the edge | light-cam 2026-11-27 | measure: -
+edge_fit_iou     = 0.85     # an edge blob is kept if a circle fitted to its visible contour overlaps it by >= this IoU (lamp at the left edge: 0.85-0.93); bottom-edge and corner blobs always dropped; 0 = drop all edge blobs | light-tune-2 2026-11-27 | measure: P13
+green_edge_fit_iou = 0.80 # edge_fit_iou for GREEN blobs: the close lamp+rim at the left edge fits a circle at IoU 0.826 | light-close-green 2026-11-27 | measure: P13
+edge_min_visible = 0.40     # edge blob: share of the fitted circle inside the frame (lamp 0.47-1.0) | light-tune-2 2026-11-27 | measure: P13
+split_ksize      = 7        # RED only: a non-round blob is opened alone with this kernel and its largest piece re-judged (lamp merged with its violet-lit hole rim, 225546 ts 324-325); 0 = off | light-tune-2 2026-11-27 | measure: P13
+debounce_n       = 3        # frames: vision's light line state/conf = n of the last m frames; n = m = 1 = per-frame. Lines also carry raw_state/raw_conf/raw_bbox (this frame alone) for robotd fusion | traffic_light.py Debouncer | measure: tuning
+debounce_m       = 5        # frames (5 fps: 1 s window) | traffic_light.py Debouncer | measure: tuning
+
+[camera.bottle]
+# HSV colour fallback (pi/python g5vision/bottle.py), used when the bottle detector on the GPU PC is unreachable.
+# These thresholds are estimates, never tuned on the real bottle.
+hues          = [90, 130]  # OpenCV hue, est (blue cap/label?) | none | measure: tune on the real bottle
+s_min         = 60         # 0..255, est | none | measure: tune on the real bottle
+v_min         = 60         # 0..255, est | none | measure: tune on the real bottle
+min_area_frac = 0.002      # of frame, est | none | measure: tune on the real bottle
+min_aspect    = 1.5        # h/w, est (upright bottle) | none | measure: tune on the real bottle
+
+[colour]
+# Colour sensor traffic-light backup (TCS34725 on the CJMCU-34725 board, left of the nose, looking left).
+# Pi-side only, never pushed to the ESP32. Raw counts from Telemetry.colour; firmware integration 21 cycles
+# (50.4 ms, full scale 21504 counts) and gain 4x are build-time constants (esp32/src/config/mod.rs).
+# Thresholds are ESTIMATES until "the colour calibration step (team calibration tool, not in this repo)" runs (it writes
+# min_clear, sat_clear, red_r_frac, green_g_frac and asks before setting light_mode = "backup").
+light_mode   = "fuse"  # "off" = show + record only; "backup" = a debounced red/green stands in for the camera when it has no fresh red/green; "fuse" = red from either source stops (camera red held red_hold_ms), green only from a confident source (keys below), else unknown (robotd colour.rs fuse) | The team 2026-11-27 ("never go on a single unsure green; red from either source = stop"), set by light-fuse: team confirms | measure: - (the team decides)
+min_clear    = 400     # counts: clear below this = lamp not in view. 100 -> 400 (light-data 2026-11-27: 290k samples / 71 runs, no lamp in view: ambient c median ~100, p95 150-260, max 907 = white .33/.40/.27, rejected by margin) | light-data 2026-11-27, estimate | measure: the colour calibration step (team calibration tool, not in this repo)
+sat_clear    = 16128   # counts: clear at or above this = saturated (75 % of 21504) | contract default (Adafruit/DN40 75 % rule) | measure: the colour calibration step (team calibration tool, not in this repo)
+red_r_frac   = 0.55    # ratio r/(r+g+b) at or above this (and above g's) = red | contract default, estimate | measure: the colour calibration step (team calibration tool, not in this repo)
+green_g_frac = 0.45    # ratio g/(r+g+b) at or above this (and above r's) = green | contract default, estimate | measure: the colour calibration step (team calibration tool, not in this repo)
+votes        = 3       # samples: a state needs this many of the last window (must be more than half of window) | contract default | measure: tuning
+window       = 5       # samples: debounce window (one sample about every 55 to 61 ms, see esp32/src/colour.rs) | contract default | measure: tuning
+margin       = 0.10    # ratio: white/room-light rejection, the winning share must beat the larger other share by this (0 = off) | light-data 2026-11-27 (71 runs: ambient rf <= 0.455, gf <= 0.40, green beats r,b by <= 0.07; no lamp seen) | measure: the colour calibration step (team calibration tool, not in this repo) (real lamp)
+hyst         = 0.03    # ratio: while red (green) a sample stays red (green) down to red_r_frac - hyst (green_g_frac - hyst); 0 = off | estimate (stay 0.52 / 0.42 still above ambient) | measure: tuning
+sat_channel  = 20480   # counts per channel (95 % of 21504), 0 = off: clear >= sat_clear with every channel below this = classified on ratios (low confidence, never a fused green); a channel at or above it = sat, or red if the ratios say red | estimate (no reading near sat_clear in 71 runs) | measure: the colour calibration step (team calibration tool, not in this repo) (real lamp)
+green_votes  = 3       # samples: fuse, a colour green counts after this many debounced greens in a row (~170 ms more) | estimate | measure: tuning
+red_hold_ms  = 800     # ms: fuse, a red (camera or colour) keeps the fused light red this long after its last red reading (camera 5 fps = 4 frames) | estimate | measure: tuning
+cam_red_conf = 0.0     # 0..1: fuse, a camera red at or above this conf is a red (0 = every camera red; any camera red always blocks a green) | The team 2026-11-27 (red from either source = stop) | measure: -
+cam_green_conf = 0.6   # 0..1: fuse, a camera green frame counts at or above this conf (raw_conf = blob quality 0.2..1 x red/green share; a blob that only just passes ~0.5, a solid lamp >= 0.8). 0.3 -> 0.5 -> 0.6 (2026-11-27 green split: real lamp 0.67-0.84 over 7 runs, stray greens <= 0.57) | estimate, no lamp data (light-cam e4bbabe) | measure: P13 (real lamp conf)
+cam_green_frames = 3   # frames: fuse, a camera-only green needs this many confident greens in a row (5 fps: ~400 ms more). 2 -> 3 (team: a false green costs 10 %, 0.2 s costs little) | estimate | measure: tuning
+
+[vision]
+detector_url      = "http://192.0.2.10:8766"  # detector-pc bottle server on its Tailscale IP , POST /bottle, GET /health | team 2026-11-24 | measure: -
+detector_timeout_ms = 400   # ms per request | estimate | measure: tuning
+detector_prompt   = "bottle" # text prompt ("plastic water bottle" found only ~5/29 test images) | team 2026-11-24 | measure: -
+fps               = 5       # capture fps | INTERFACES (G5_FPS) | measure: tuning
+light_fresh_ms    = 300     # ms, detection older = stale | INTERFACES (robotd STALE_MS) | measure: -
+
+[bottle]
+search_stop_mm       = 450.0 # mm axle-to-front, info (the bottle leg's stop lives in route.toml) | estimate | measure: robot day
+grab_axle_mm         = 245.0 # mm axle-to-bottle at the grab (FrontWall stop of the approach). Was 332 (old GRAB_STOP 120 + ToF 211.8): claw reaches 253 ahead of the axle, so every grab missed in the sim; 245 = ToF reading ~33 mm, above safety.front_stop_mm 25 | sim Monte Carlo 2026-11-24 (finding 5) | measure: P9d
+default_range_mm     = 500.0 # mm camera-to-bottle range for the camera-offset bearing fix when neither the front ToF nor vision gives one | estimate (approach range ~490) | measure: -
+# grab_reading_mm    = 18.0  # mm OPTIONAL override of the front ToF reading that stops the bottle approach (StopCond::Object).
+#                              Unset = derived from ONE geometry source: arm.claw_y_mm - bottle.radius_mm - tof.front.y_mm
+#                              (253 - 35 - 211.8 = 6.2, clamped to safety.object_stop_mm + 2 = 7). Set it only after measuring
+#                              with the real claw (sim finding 18: 18 stopped the bottle centre ~25 mm short of the claw) | measure: P-bottle
+scan_mode            = "always" # "off" | "retry" | "always". always: ScanAim (front ToF sweep) before every approach; holds 93-97 % in the sim at any camera yaw error up to 5 deg. retry: camera bearing only, ScanAim after a lift-check miss; 97.5 % nominal but 52 % at camera yaw -5 deg, ~5 s faster. Switch to "retry" only if robot day shows camera yaw within 1 deg after P12 (4 placements) | sim final campaign 2026-11-24 | measure: robot day
+nose_clear_mm        = 16.8  # mm the bottle edge stays clear of the nose: grab stop = max(claw geometry 6.2, nose_y 215 + this - tof.front.y 211.8 = 20.0, object_stop + 2). 16.8 -> stop at a 20 mm reading: sim final 93.5 % nominal, bumps 5 %, survives a -10 mm front ToF offset (15 mm stop: 90.5 %, bumps 16.5 %; 25 mm: 83.5 %). Lower it after P10 calibrates the front ToF offset to +-2 mm | sim final campaign 2026-11-24 | measure: P-bottle
+scan_half_width_deg  = 12.0  # deg, ScanAim sweep +- this around the camera aim before the approach | team | measure: tuning
+centre_scan          = true  # drive-in: a 2nd close ScanAim at the pre-grab stop (front reading ~180, arm at rest) re-centres the heading on the stand before the jaws go in. The team 2026-11-26: off-centre jaws shoved the bottle (first scan at 400-570 mm + 2-3 drifting approach legs). At the stop 1 deg of heading = ~4 mm sideways at the stand (vs ~11 mm at 570 mm). Adds ~5 s. false = old behaviour | team 2026-11-26 | measure: robot day (log "approach.centre (Pi view")
+centre_scan_half_width_deg = 14.0 # deg, that sweep +- this. The stand's run at the stop is ~+-10 deg of robot heading (cone 18 deg seen from 232 mm, robot turns about the axle 444 mm back) | team 2026-11-26 | measure: tuning
+scan_max_range_mm    = 900.0 # mm, cap of the ScanAim max range (bottle range estimate + 200, at most this) | team | measure: tuning
+scan_speed_dps       = 0.0   # deg/s ScanAim sweep rate, 0 = ESP32 turn.scan_rate_dps | estimate | measure: tuning
+lift_check_mm        = 120.0 # mm: after grip_closed + lift, median of 5 fresh front ToF readings below this (or below the grab reading + 40 mm, whichever is larger: g5-run 2026-11-26) = bottle still in front = MISS -> open/stow, reverse retreat_mm, ScanAim, approach + grab once more (sim final: retry mode 2 % at camera yaw +-5 without it) | estimate | measure: robot day (reading with the bottle lifted vs left standing)
+retreat_mm           = 150.0 # mm Reverse after a missed approach, then ScanAim + one retry (then the grab is skipped) | team | measure: tuning
+approach_speed_mm_s  = 100   # mm/s | control note s.4.1 (approach 0.1-0.15 m/s) | measure: tuning
+vision_fresh_ms      = 500   # ms, older bottle bearing is ignored | estimate | measure: tuning
+max_bearing_deg      = 30.0  # deg, bigger bearings are ignored (false hit) | estimate | measure: tuning
+approach_timeout_s   = 8.0   # s | estimate | measure: tuning
+approach_max_dist_mm = 600   # mm | estimate | measure: tuning
+radius_mm            = 20.0  # mm ESTIMATE: small yogurt-drink bottle, ~40 mm across (design range 35-50). Practice target (green tube on the floor) = 16.25. Must match arm_model.json bottle.radius_mm (robotd warns) | The team 2026-11-25 (can't measure: "small, very light", < 50 g) | measure: ruler
+height_mm            = 100.0 # mm ESTIMATE object height (design range 80-130; practice tube 300). armplan.py plans the grip on it; front ToF target rule | The team 2026-11-25 (yogurt bottle, not measured) | measure: ruler
+grasp_height_mm      = 45.0  # mm preferred grip height above the object's bottom (armplan.py takes the reachable, safe grip closest to it): the yogurt body 40-50 mm above the canister lid (jaws 55 mm open fit the ~40 mm body) | team 2026-11-25 | measure: P9d
+stand_height_mm      = 213.0 # mm height of the stand under the bottle (0 = floor): Lysol 80-count wipes canister, lid up. Vision reads the same key (camera range off the stand top). Must match the armplan.py plan in arm_model.json (grab refused otherwise). Old name stand_mm still read | The team 2026-11-26: 213 (online spec, 80-ct canister with lid) is a good assumption for the stand | measure: ruler
+stand_radius_mm      = 52.0  # mm bottle centre to the stand's front face = canister radius (bottle centred on the lid). The front ToF (z 75) sees the canister face, so bottle centre = face + this. Unset = radius_mm | ONLINE SPEC 105 mm diameter, estimate | measure: ruler
+drive_in_mm          = 80.0  # mm the robot drives on the wheel encoders from the pre-grab stop to the grab spot (jaws open around the bottle). 0 = no drive-in | raised-pick report 2026-11-25 (front ToF lost the tube at ~145 mm reading, ~16 mm before the taught close) | measure: robot day
+drive_in_speed_mm_s  = 60.0  # mm/s of the drive-in | estimate | measure: tuning
+tof_z_mm             = 75.0  # mm front ToF height above the floor (beam: +tof_up_deg / -tof_down_deg = tilt 4 deg up +- half of 18 deg FOV) | CAD + VL53L1X datasheet | measure: P10
+tof_up_deg           = 13.0  # deg | same | measure: P10
+tof_down_deg         = 5.0   # deg | same | measure: P10
+lift_mm              = 40.0  # mm the grab lifts the bottle (armplan.py) | estimate | measure: P9d
+lift_check           = "auto" # "auto" | "on" | "off". auto: off in drive-in mode when the front ToF sees the stand at the grab or the lifted bottle stays in its beam (recording 2026-11-25: the lifted tube still read ~120 mm) | raised-pick report 2026-11-25 | measure: robot day
+
+[arm]
+# 6 MG996R servos on the PCA9685 (presumed dead 2026-11-23: robotd sets available from ESP32 state).
+# Poses (2026-11-25): pose_source = "model" = pulses by joint name from config/arm_model.json "poses" (geometry
+# model owns it; armgeo.py checks each pose). This section only names them. robotd reads arm_model.json next to
+# this file (/opt/g5/config on the Pi) at every run start. Missing file / pose / joint, a pulse outside that
+# joint's min_us..max_us (or 400..2700) or an UNSAFE armgeo check = grab refused with the reason: nothing clamped.
+# Legacy pose_source = "degrees": [arm.poses] below, us = us_at_0 + clamp(deg, min, max) / 180 * (us_at_180 - us_at_0).
+available   = false  # bool, runtime override by robotd | (servo board dead) | measure: -
+pose_source = "model" # "model" (arm_model.json pulses) | "degrees" (old [arm.poses] guesses, UNSAFE on the real arm) | grab-code report 2026-11-25 | measure: -
+joint_names = ["base", "shoulder", "elbow", "wrist", "wrist_roll", "gripper"] # order of every list below | old Config.h J_* | measure: -
+channel     = [0, 1, 2, 4, 3, 5]             # PCA9685 ch per joint [base, shoulder, elbow, wrist, wrist_roll, gripper] | The team 2026-11-24/25 panel sliders: ch0 base (up = turns left), ch1 shoulder (up = forward/out), ch2 elbow (low = folds in, safe; high = pushes back into the robot), ch4 wrist pitch (2500 = claw points up, low = down), ch3 wrist roll (up = clockwise; ~800-900 = jaws set for an upright bottle, to confirm), ch5 gripper (500 open, 1250 fully closed: The team 2026-11-25 22:40, never past 1250) | measure: P9a
+us_at_0     = [500, 500, 500, 500, 500, 500] # us | old Config.h:280, MG996R ~500-2500 | measure: P9a
+us_at_180   = [2500, 2500, 2500, 2500, 2500, 2500] # us | old Config.h:281 | measure: P9a
+min_deg     = [10, 20, 10, 10, 0, 30]        # deg, safe limits | old Config.h:283 | measure: P9a
+max_deg     = [170, 160, 170, 170, 180, 67.5]  # deg | gripper 67.5 = 1250 us (the team 2026-11-25 22:40: 500 open .. 1250 closed); earlier 72 = 1300 us: The team 2026-11-25 jaws closed at ~1280 us (old 140 = 2056 us drove them past closed into a stall) | measure: P9a
+zero_deg    = [90, 90, 90, 90, 90, 0]        # deg = joint straight/level; read only by the P9 calib tool, NOT by the grab | old Config.h IK_ZERO_DEG | measure: P9b
+direction   = [1, 1, -1, 1, 1, 1]            # sign; calib tool only, NOT the grab | old Config.h IK_DIR | measure: P9b
+base_x_mm   = 9.5    # mm, waist axis | CAD layout.py:32 + arm-geometry REPORT.md, est | measure: P9
+base_y_mm   = 106.25 # mm | same, est | measure: P9
+base_z_mm   = 39.0   # mm | layout.py:34 | measure: P9
+shoulder_height_mm = 109.25 # mm | the CAD design notes | measure: P9
+upper_arm_mm = 103.0 # mm | REPORT.md | measure: P9
+forearm_mm   = 125.0 # mm, elbow shaft to wrist-pitch shaft | The team, calipers 2026-11-25 (upper arm checked 103 = CAD; CAD forearm 96.5 was wrong, old firmware said 128) | measure: done
+claw_y_mm    = 364.0 # mm ahead of the axle where the closed claw holds the bottle centre. 364 = armplan.py plan for stand_mm 100 with the fitted model (2026-11-25 late; taught floor grab measured ~357 by encoders) = where the approach stops the bottle (grab stop = this - bottle.radius_mm - tof.front.y_mm). With pose_source = "model" robotd REPLACES it by arm_model.json bottle.xy[1] (warns if they differ > 5 mm). 470 since 2026-11-25 evening (test tube 32.5 mm x 300 mm, grip 200 up): claw meets the bottle level (elbow folds only ~65 deg, so a level grip needs ~46 cm). Was 350 (claw tilted ~40 deg down), 320 (forearm 96.5 plan), 253 before that (CAD rc5 waist 108 + reach 145) | config/arm_model.json bottle.xy (armgeo plan 2026-11-25) | measure: P-bottle (real claw)
+wrist_to_tip_mm = 175.1 # mm | REPORT.md | measure: P9
+max_deg_per_s = 60.0 # deg/s; read by nothing (ramp speed = each pose's duration_ms) | old Config.h ARM_MAX_DEG_PER_S | measure: tuning
+# Pose names from config/arm_model.json (2026-11-25). The g5-run test real_config_files_parse_and_drive fails while
+# a name here is missing from arm_model.json or a pose is refused.
+# Drive-in grab (2026-11-25, raised bottle): the approach stops bottle.drive_in_mm short of the grab spot, the arm
+# takes pregrab_sequence (jaws open at grip height), the robot drives drive_in_mm on the wheel encoders (the front
+# ToF loses the bottle between the jaws), then grab_sequence. Assisted mode waits for Next before each of the three.
+# The bottle_* / dry_* poses come from tools/arm/armplan.py --h <bottle.stand_mm> --write (IK of the arm
+# model). robotd refuses the grab while arm_model.json has no armplan plan for this stand_mm / grip_us / drive_in_mm
+# or the model joints changed after the plan. pregrab_sequence = [] = old one-macro grab (no drive-in).
+grip_us = 1100 # us the jaws close to on the bottle (bottle_close), 500..1250. MEASURED 2026-11-26: 950 let the green practice cylinder fall out on the carry; 1100 = the team: good hold. Was ESTIMATE gentle close for a light ~40 mm body: jaws 55 mm open at 500, ~0 at 1250, so a 35-50 mm body is touched by ~700-770 us; 950 squeezes a bit past that. Practice tube: 1250 | The team 2026-11-25 22:40 (1250 = fully closed, never past); team 2026-11-25 (light object: gentle close) | measure: P-bottle (where the jaws touch the real bottle + ~100 us)
+pregrab_sequence = ["bottle_ready", "bottle_rise", "bottle_reach"] # before the drive-in: rest (balanced pose), up over the stand, then jaws open at grip height, level. The team 2026-11-26: the arm never points straight up | armplan.py | measure: P9d
+grab_sequence = ["bottle_close", "bottle_lift", "bottle_carry"] # after the drive-in: close to grip_us, lift bottle.lift_mm, carry pose (poses checked holding the bottle); ramp = each pose's duration_ms | armplan.py | measure: P9d
+dry_grab_sequence = ["dry_ready", "dry_rise", "dry_reach", "dry_close", "dry_lift", "dry_carry"] # {"t":"grab","dry":true}: same pulses + timing as pregrab + grab (no drive-in), poses checked with no bottle; robotd warns if they differ | armplan.py | measure: P9d
+release_sequence = ["bottle_lower_carry", "bottle_set_down", "bottle_open", "bottle_back_off", "bottle_rise_end", "bottle_ready_end"] # set-down macro (names checked at run start; not run by the runner yet) | arm_model.json | measure: P9d
+floor_release_sequence = ["bottle_floor_lower", "bottle_floor_drop_open", "bottle_floor_drop_rise", "bottle_floor_drop_ready_end"] # g5-run runs it at the route finish when deposit_at_finish = true; panel Drop on floor. UPRIGHT SET-DOWN (team 2026-11-27, default): from the carry, lower upright (claw level, firm grip) to the lowest hold inside the shoulder-load guard ([arm_model.json] shoulder_load 75 k g.mm), open the jaws slowly (2.5 s), lift the level claw 80 mm, rest. Bottle bottom ~200 mm up at the open (model 100 mm bottle; 130 mm practice object, 30 mm below the jaws: ~235 mm). The pose sits next to bottle_reach, where the model grabs fine. SWING variant (bottle_floor_ease/_tip/_above/_touch/_open/_rise/_ready_end) is NOT usable: The team's experiment 2, the bottle stays tilted with the claw at any grip | armplan.py 2026-11-27 team | measure: first hand Drop on floor (release height, does it stand)
+floor_swing_us = 950 # us the jaws ease to before the claw tips: the bottle must swing freely on the jaw line but NOT slide out. ESTIMATE: 950 let the cylinder slide out during a carry (accelerations), 1100 holds; at rest the weight is the same as in the carry | team 2026-11-26 | measure: experiment 2 (gripper down in 50 us steps from 1100)
+floor_claw_deg = 170 # deg from straight up (90 = level, 180 = straight down): the most the claw tips at the floor set-down. armplan.py caps it at 90 + the swing where the hanging bottle meets the palm ([arm_model.json] hang, CAD estimate ~16 deg -> 105), so this only bites once that is measured larger | team 2026-11-26 | measure: experiment 2 (wrist pulse at first palm touch)
+stow_pose     = "ready"  # pose for driving with no bottle: run start, after a skipped grab, lift-check miss (with jaws open). "ready" = the team's balanced rest pose (folded back over the robot; 2026-11-26: never straight up) | arm_model.json "ready" (the start pose) | measure: P9d (camera / front ToF not blocked?)
+lift_check_pose = "bottle_lift" # the front-ToF lift check runs after this grab pose (skipped in a dry run) | - | measure: P9d
+settle_ms     = 300      # ms wait after each pose's ramp before the next step | estimate | measure: P9d
+wake_order    = ["gripper", "wrist_roll", "wrist", "elbow", "shoulder", "base"] # limp servos: first pose sent one joint at a time in this order (each woken joint jumps) | estimate (light joints first) | measure: P9d
+wake_ms       = 800      # ms between wake steps | estimate | measure: P9d
+step_ms       = [800, 400, 1000, 600, 800, 1000] # ms wait after each step, pose_source = "degrees" only | estimate (60 deg/s) | measure: P9d
+release_step_ms  = [1000, 600, 1000] # ms; read by nothing | estimate | measure: P9d
+deposit_at_finish = true # ON 2026-11-27 (the team): at the finish the robot sets the bottle down at the start by opening the jaws from the lowest safe hold (floor_release_sequence, ~20-23 cm drop). Upright NOT required: no course source asks for it (lab manual sec. 5 "safe deposit"); the team: "we will just drop it in the start position, that is the default". Earlier: off 2026-11-26 22:50 for the 87k shoulder-load floor pose (replaced by the 72.6k one).
+
+[arm.poses]
+# LEGACY, used only with pose_source = "degrees". UNSAFE on the real arm (arm tests, 2026-11: reach leans the shoulder back, tuck drives the elbow to 2167).
+# degrees per joint [base, shoulder, elbow, wrist, wrist_roll, gripper]; -1 = keep. Values carried over from the first (Arduino) firmware and never tuned | measure: -
+ready       = [90, 90, 90, 90, 90, 40]
+grip_open   = [-1, -1, -1, -1, -1, 40]
+reach       = [90, 45, 110, 70, 90, -1]
+grip_closed = [-1, -1, -1, -1, -1, 115]
+lift        = [90, 60, 110, 70, 90, -1]
+tuck        = [90, 110, 150, 60, 90, -1]
+scan        = [90, 70, 120, 80, 90, 40]
+deposit     = [90, 45, 115, 70, 90, -1]
+
+[panel]
+max_speed_pct = 100 # % of limits.max_speed_mm_s the panel's drive sliders reach | The team 2026-11-24 (driving may go to 100 %) | measure: -
+
+[run]
+# (2026-11-24: red_light_interlock / too_close_interlock / drive_ttl_ms removed: nothing read them.
+#  Interlocks: robotd "interlocks" command, both ON at every auto/assisted run start. Drive ttl: robotd.toml drive_ttl_ms.)
+max_run_s            = 300.0 # s, whole-run limit, red wait excluded | lab manual: target 3 min (+0.2 %/s late) | measure: -
+light_fresh_ms       = 300   # ms | INTERFACES (STALE_MS) | measure: -
+light_unknown_wait_s = 3.0   # s to wait at the light leg with no fresh light reading | maze note s.3 "pause briefly", est | measure: tuning
+go_if_light_unknown  = false # bool: after that wait, go anyway (risk -10 %) or keep waiting | maze note s.6 "if unsure, stop" | measure: -
+retry_speed_factor   = 0.6   # ratio: a failed leg is retried once this much slower | estimate | measure: tuning
+turn_timeout_s       = 4.0   # s per in-place turn | control note s.7 (2.5 s for 90, 4 s for 180) | measure: tuning
+turn_speed_dps       = 90.0  # deg/s | control note s.7 | measure: tuning
+assisted_confirm     = true  # bool: assisted mode waits for "Next" before each leg | plan (team) | measure: -
+params_ack_timeout_ms = 3000 # ms to wait for all SetParam acks before reporting params_ok = false | team | measure: -
+gyro_cal_ms          = 500   # ms (2026-11-27 speed plan #5: 1000 -> 500) GyroCalibrate (robot still) at run start, the red-light wait and before the bottle approach; 0 = off | sim: 1 s at start removes every wall touch from +-1 dps bias | measure: P7 (bias drift over 3 min)
+bottle_window_s      = 1.0   # s: bottle bearing = median of the found samples this recent (one camera miss is fine) | sim finding 6 | measure: tuning
+light_timeout_ms     = 600   # ms: on the light leg (in5 + in5.turn) no fresh light reading this long = camera dead? -> abort and hold, never drive on blind | run-logic audit H5 | measure: -
+turn_tol_deg         = 3.0   # deg: a turn leg that ends within this of its target is Done (no retry); a retry turns only the rest | safety audit H5 | measure: tuning
+gyro_settle_ms       = 500.0 # ms standstill wait after a leg before GyroCalibrate (leg.settle_ms 250 + brake margin; a moving robot aborts the calibrate) | sim Mode B 2026-11-24 | measure: tuning
+on_no_arm            = "skip" # "skip" = no arm -> skip the grab with a loud warning, still 180 + return; "fail" = end the run | team 2026-11-24 | measure: -
+
+[turn180]
+# The end-hallway 180 after the grab (route.toml [after_inbound]). g5-run reads both side ToFs right before it and spins toward
+# the side with more room: the nose sweeps the side the robot turns toward, the tail the other. A held bottle counts only when
+# it hangs below the wall tops (it does not: armgeo bottle_carry holds it 313 mm up, walls 250). maze-carry 2026-11-26.
+choose_side    = true  # bool: pick the spin direction from the side ToFs (false = always route.toml's sign) | maze-carry 2026-11-26 | measure: -
+sweep_mm       = 219.3 # mm furthest body point from the axle in front (octagon nose corner (90, 200), sim world.rs footprint; [robot] spin_radius_mm 219) | rc5 CAD est | measure: tape (axle to the nose corners)
+tail_mm        = 180.8 # mm furthest body point behind the axle line (rear corners (143.5, -110)) | rc5 CAD est | measure: tape
+carry_reach_mm = 322.0 # mm plan-view reach of claw + held bottle from the axle in bottle_carry (claw capsule 322, bottle 275 at r 20, 280 at r 25) | armgeo bottle_carry 2026-11-26, model +-20 | measure: tape (axle to the claw tip, carry pose)
+carry_low_z_mm = 313.0 # mm lowest point of the held bottle (and claw) beyond the body in bottle_carry (yogurt 100 mm and practice 130 mm alike: both gripped 65 mm above their bottom) | armgeo bottle_carry 2026-11-26 (tools/arm/test_carry_reach.py) | measure: ruler (floor to the bottle bottom, carry pose)
+wall_height_mm = 250.0 # mm maze wall height | lab manual "25 cm high walls" (the team CAD files) | measure: -
+z_margin_mm    = 40.0  # mm the carried bottle counts as low (swept like the body) when carry_low_z_mm < wall_height_mm + this (model +-20 x 2) | maze-carry 2026-11-26 | measure: -
+min_margin_mm  = 10.0  # mm predicted wall clearance under this logs a warning | maze-carry 2026-11-26 | measure: -
+prefer_mm      = 5.0   # mm the other direction must win by more than this to replace route.toml's sign | maze-carry 2026-11-26 | measure: -
+side_fresh_s   = 0.5   # s side readings older than this are unknown (keep route.toml's sign) | robotd sends them at 10 Hz | measure: -

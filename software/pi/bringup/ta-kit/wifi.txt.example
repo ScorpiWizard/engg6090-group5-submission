@@ -1,0 +1,4 @@
+# Simple Wi-Fi (WPA2/WPA3-Personal, e.g. a phone hotspot).
+# Fill in both lines, then rename this file to: wifi.txt
+SSID=<network name>
+PSK=<password>

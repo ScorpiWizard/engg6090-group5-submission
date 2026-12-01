@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Pi side (called by g5-install; also testable on the Mac): put the git copy of robot.toml in place
+# WITHOUT silently overwriting measured calibration.
+#   G5_PREFIX/config/robot.git.toml  = what git has (staged by pi-deploy every time)
+#   G5_PREFIX/config/robot.toml      = the live file robotd reads and writes (params_save, calib tools)
+# First deploy: robot.toml := robot.git.toml. Later: kept; if it differs, print the diff.
+# --force-config: back up the Pi copy (robot.toml.bak-<UTC stamp>) and replace it with git's.
+# usage: G5_PREFIX=/opt/g5 g5-config-install [--force-config] [--owner USER:GROUP]
+set -euo pipefail
+prefix="${G5_PREFIX:-/opt/g5}"
+force=0 owner=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --force-config) force=1 ;;
+    --owner) owner="${2:?--owner needs USER:GROUP}"; shift ;;
+    *) echo "g5-config-install: unknown argument $1" >&2; exit 2 ;;
+  esac
+  shift
+done
+cfg="$prefix/config"
+git_copy="$cfg/robot.git.toml"
+live="$cfg/robot.toml"
+[ -f "$git_copy" ] || { echo "config: no $git_copy staged, nothing to do"; exit 0; }
+put() {
+  cp "$git_copy" "$live.tmp"
+  chmod 664 "$live.tmp"
+  if [ -n "$owner" ]; then chown "$owner" "$live.tmp"; fi
+  mv "$live.tmp" "$live"
+}
+if [ ! -f "$live" ]; then
+  put
+  echo "config: robot.toml installed from git (first deploy)"
+elif cmp -s "$live" "$git_copy"; then
+  echo "config: robot.toml same as git"
+elif [ "$force" = 1 ]; then
+  bak="$live.bak-$(date -u +%Y%m%d-%H%M%S)"
+  cp -p "$live" "$bak"
+  put
+  echo "config: robot.toml REPLACED by git copy (--force-config); old copy: $bak"
+else
+  echo "config: the Pi's robot.toml differs from git: KEPT the Pi copy (it may hold measured calibration)."
+  echo "config: diff (Pi copy -> git), first 80 lines:"
+  diff -u "$live" "$git_copy" | head -80 || true
+  echo "config: to take git's copy: just pi-deploy --force-config (backs the Pi copy up first)"
+fi

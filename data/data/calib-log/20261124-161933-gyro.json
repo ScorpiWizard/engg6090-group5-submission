@@ -1,0 +1,12 @@
+{
+ "step": "gyro",
+ "time": "2026-11-24 16:16:04",
+ "meas": {
+  "still_mean_dps": 0.0036683417085427135,
+  "still_sd_dps": 0.057651792676009714,
+  "n": 199,
+  "mount_k": 0.9942870767530422
+ },
+ "source": "/opt/g5/config/robot.toml",
+ "rc": 1
+}

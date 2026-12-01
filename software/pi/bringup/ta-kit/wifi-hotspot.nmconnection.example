@@ -1,0 +1,21 @@
+# NetworkManager profile for a WPA-Personal network (e.g. a phone hotspot).
+# Replace the <...> values, then rename to e.g. wifi-hotspot.nmconnection
+[connection]
+id=ta-hotspot
+type=wifi
+autoconnect=true
+autoconnect-priority=50
+
+[wifi]
+mode=infrastructure
+ssid=<network name>
+
+[wifi-security]
+key-mgmt=wpa-psk
+psk=<password>
+
+[ipv4]
+method=auto
+
+[ipv6]
+method=auto

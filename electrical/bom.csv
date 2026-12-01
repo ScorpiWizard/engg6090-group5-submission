@@ -1,0 +1,41 @@
+refdes,part,value / part number,qty,owned (team parts inventory),inventory id,notes
+BT1,3S LiPo 11.1 V 4000 mAh,"3S LiPo 11.1 V 4000 mAh, XT60 (assumed)",1,"yes (kit), qty 1",lipo_3s,TBD 13
+F1,"MPD BF353 inline ATO fuse holder, 15 A, 16 AWG","inline ATO holder, 16 AWG leads",1,"yes, qty 1",fuseholder_bf353,
+F1 (fuse),ATO blade fuse,15 A,1,unknown (not in the team parts inventory),,parts inventory note on the fuse holder: use a 15 A fuse
+SW1,Power switch (lab/kit; KCD1 rocker assumed),"SPST rocker, KCD1 assumed",1,"yes (kit), qty 1",switch_power,TBD 9
+U1,"Freenove ESP32-S3 WROOM dev board, 16 MB flash (2-pack)",ESP32-S3 WROOM dev board,1,"yes, qty 2",freenove_esp32s3,"1 fitted, 1 spare"
+A1,"Perfboard 70 x 50 mm for the hand-wired power + I2C parts (planned in rc5, not fitted)","70 x 50 mm, 2.54 grid",0,"yes, qty 1",perfboard,planned; not fitted: the robot is built on a breadboard
+A1 (as built),Solderless breadboard,size not recorded,1,yes,,as built: same nets as A1; layout not recorded
+J1,terminal_blocks,"KF301-5.0, 2-way",1,"unknown (qty unknown, lab stock)",terminal_blocks,TBD 11
+U2,"Recom R-78K5.0-1.0 5 V 1 A switching regulator, SIP-3","R-78K5.0-1.0, 5 V 1 A, SIP-3",1,"yes, qty 1",regulator_r78k5,
+C1,Kemet ESK107M025AE3AA 100 µF 25 V radial electrolytic,100 uF 25 V electrolytic (Kemet ESK107M025AE3AA),1,"yes, qty 4",cap_100uf,pads G3/G1
+C2,TDK FG28X7R1H104KNT06 0.1 µF 50 V radial ceramic,100 nF 50 V ceramic (TDK FG28X7R1H104KNT06),1,"yes, qty 4",caps_100nf,pads E3/E1
+C3,Kyocera AVX 10 µF 25 V radial electrolytic,10 uF 25 V electrolytic (Kyocera AVX),1,"yes, qty 4",caps_10uf,pads O3/O1
+R1-R4,"Axial 1/4 W resistors — 4 x 4.7 kΩ (Stackpole CF14JT4K70), 10 x 10 kΩ (Yageo MFR-25FTE52-10K)",4.7 kOhm 1/4 W (Stackpole CF14JT4K70),4,"yes, qty 14",resistors_axial,"encoder pull-ups, fitting not recorded; TBD 2"
+C4,Rubycon 16ZLH1000MEFC8X20 1000 µF 16 V radial electrolytic,1000 uF 16 V,1,"yes, qty 2",cap_1000uf,RECOMMENDED at A4 V+/GND (w17 note); not in the wire list
+A2,Cytron Maker MDD3A dual DC motor driver,Cytron MDD3A,1,"yes, qty 1",mdd3a,
+A3,Kit step-down (buck) for servo power,"buck, 5-6 V by design; set value not recorded",1,"yes (kit), qty 1",stepdown_kit,TBD 7
+A4,PCA9685 16-ch servo driver (kit; Adafruit 815 or blue clone),PCA9685 blue clone,1,"yes (kit), qty 1",pca9685,
+A5,Adafruit STEMMA QT 5-port hub (P5625),Adafruit 5625,1,"yes, qty 1",qt_hub_5port,
+A6,Adafruit PCA9546 4-ch STEMMA QT I2C mux (P5664),Adafruit 5664,1,"yes, qty 1",qt_mux_pca9546,
+A7-A9,Adafruit VL53L4CD ToF distance sensor (5396),Adafruit 5396,3,"yes, qty 3",tof_vl53l4cd,"A7 front, A8 left, A9 right"
+A10,"SparkFun Micro 6DoF IMU BMI270 (Qwiic), SEN-22398",SparkFun SEN-22398,1,"yes, qty 1",imu_bmi270,
+A11,CJMCU-34725 colour sensor board (TCS34725) — traffic-light backup in a printed tube,TCS34725 breakout,1,"yes, qty 1",color_tcs34725,
+A12,Raspberry Pi 3 Model B+,Raspberry Pi 3 Model B+,1,"yes, qty 1 (lender not recorded)",pi4,
+A13,Raspberry Pi Camera Module 3 (standard lens),"Camera Module 3, standard lens",1,"yes, qty 1",camera_pi3,
+BT2,"PowerCycle USB power bank 5000 mAh (model AB0066), powers the Pi",PowerCycle AB0066 5000 mAh,1,"yes, qty 1",powerbank_5000,
+"M1, M2","Cytron SPG30E-20K geared DC motor with hall encoder (12 V, 20:1)",SPG30E-20K + Hall encoder,2,"yes (kit), qty 2",motor_spg30e_20k,
+M3-M8,MG996R servo (part of the arm),MG996R (on arm_6dof),6,"yes (kit), qty 6",servo_mg996r,
+(fitted),"SparkFun bi-directional logic level converter (BSS138), 12009",SparkFun 12009 BSS138,1,"yes, qty 1",level_shifter_12009,LV = ESP32 3V3; 5 V side parts not recorded (TBD 1)
+"W15, W16",6-pin encoder cable,"400 mm, fixed",2,yes (as built),,
+W24,Adafruit 4209 STEMMA QT (JST SH 4-pin) to male header cable,"STEMMA QT to male pins, 150 mm",1,"yes, qty 4",qt_cable_4209,male pins soldered into A1 T1/T5/T7/T9
+"W26, W27",Qwiic / STEMMA QT cable (JST-SH 4P both ends),200 mm,2,yes,,
+"W25, W28, W29",Qwiic / STEMMA QT cable (JST-SH 4P both ends),300 mm,3,yes,,
+W30,"USB-A to micro-USB cable, straight",307 mm route,1,yes (connections.json w30),,TBD 16
+W40,USB-A to USB-C data cable (Pi > ESP32),~300 mm (estimate),1,not checked,,USB-only Pi link
+W31,CSI ribbon 15-pin 1.0 mm,200 mm (camera stock),1,yes (with A13),,
+"W1, W2, W3, W4, W5",hook-up wire 16 AWG (assumed gauge),~1998 mm total (all conductors),,unknown,,TBD 12
+W17,hook-up wire 18 AWG (assumed gauge),~508 mm total (all conductors),,unknown,,TBD 12
+W12,hook-up wire 22 AWG (assumed gauge),~348 mm total (all conductors),,unknown,,TBD 12
+W35,Qwiic (JST-SH 4P) to 4 x female Dupont cable + 1 jumper cap 2.54 mm (A11 LED-INT),~150 mm (estimate),1,yes (not in the team parts inventory),,colour sensor on the Qwiic mux
+"W33, W34, W36, W37, W38, W39",Dupont jumpers (female at the board-pin end),17 conductors,,unknown,,perfboard end soldered

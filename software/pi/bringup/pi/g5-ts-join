@@ -1,0 +1,95 @@
+#!/bin/sh
+# g5-ts-join: join Tailscale with the auth key the TA card kit staged in /etc/g5/tailscale.key.
+# Runs ON THE PI as root, from g5-ts-join.service (after network-online). Steps:
+#   1. no key: only refresh bootfs/g5/ta-status.txt (g5-ta-kit --status) and stop
+#   2. start tailscaled; logged in to a tailnet already? tailscale logout (the key is for a new one)
+#   3. tailscale up --auth-key=file:/etc/g5/tailscale.key --hostname=g5-robot --ssh=false --reset
+#      --timeout=60s; retry every 30 s for up to 15 min (G5_TS_TRIES x (60 s + G5_TS_WAIT s))
+#   4. success: shred the key; failure: keep it (next boot tries again); status file either way
+# The key is never printed. usage: g5-ts-join [--root DIR] [--boot DIR]
+#   --root DIR  fake root (tests): paths prefixed; tailscale/systemctl only printed unless
+#               G5_TA_KIT_STUBS=1 (stubs on PATH)
+# Exit 0 joined or nothing to do, 1 failed (key kept), 2 usage.
+set -u
+
+usage() { echo "usage: g5-ts-join [--root DIR] [--boot DIR]"; }
+ROOT="" BOOT=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --root) [ $# -ge 2 ] || { usage >&2; exit 2; }; ROOT="${2%/}"; shift ;;
+    --boot) [ $# -ge 2 ] || { usage >&2; exit 2; }; BOOT="${2%/}"; shift ;;
+    -h|--help) usage; exit 0 ;;
+    *) usage >&2; exit 2 ;;
+  esac
+  shift
+done
+if [ -n "$ROOT" ]; then
+  [ -d "$ROOT" ] || { echo "no such root: $ROOT" >&2; exit 2; }
+elif [ "$(id -u)" != 0 ]; then
+  echo "run as root: sudo $0" >&2; exit 1
+fi
+
+HERE="$(cd "$(dirname "$0")" && pwd)"
+KEY="$ROOT/etc/g5/tailscale.key"
+STATE="$ROOT/var/lib/g5/ta-kit"
+TRIES="${G5_TS_TRIES:-10}"   # 10 x (60 s try + 30 s wait) = 15 min, inside TimeoutStartSec=20min
+WAIT="${G5_TS_WAIT:-30}"
+# Arguments for g5-ta-kit --status (same root / boot partition).
+set --
+[ -z "$ROOT" ] || set -- "$@" --root "$ROOT"
+[ -z "$BOOT" ] || set -- "$@" --boot "$BOOT"
+
+live() { [ -z "$ROOT" ]; }
+can_sys() { live || [ "${G5_TA_KIT_STUBS:-0}" = 1 ]; }
+sys() { if can_sys; then "$@"; else echo "would run: $*"; fi; }
+log() { echo "g5-ts-join: $*"; }
+now() { date '+%Y-%m-%d %H:%M:%S %z'; }
+note() { mkdir -p "$STATE" && echo "$*" >"$STATE/ts-join"; log "$*"; }
+refresh() { sh "$HERE/g5-ta-kit" "$@" --status >/dev/null 2>&1 || true; }
+
+if [ ! -s "$KEY" ]; then refresh "$@"; exit 0; fi
+if can_sys && ! command -v tailscale >/dev/null 2>&1; then
+  note "failed $(now): tailscale is not installed (key kept in /etc/g5/tailscale.key)"
+  refresh "$@"; exit 1
+fi
+
+sys systemctl enable --now tailscaled.service >/dev/null 2>&1 || true
+st=""
+if can_sys; then
+  st="$(tailscale status --json 2>/dev/null | sed -n 's/.*"BackendState": *"\([A-Za-z]*\)".*/\1/p' | head -n1)"
+fi
+case "$st" in
+  Running|Starting|Stopped)
+    log "logged in to a tailnet ($st): logging out first"
+    sys tailscale logout || true ;;
+esac
+
+i=0 why=""
+while :; do
+  i=$((i + 1))
+  if can_sys; then
+    out="$(tailscale up "--auth-key=file:$KEY" --hostname=g5-robot --ssh=false --reset --timeout=60s 2>&1)"
+    rc=$?
+  else
+    echo "would run: tailscale up --auth-key=file:$KEY --hostname=g5-robot --ssh=false --reset --timeout=60s"
+    rc=0 out=""
+  fi
+  if [ "$rc" = 0 ]; then
+    shred -u "$KEY" 2>/dev/null || rm -f "$KEY"
+    tip=""
+    if can_sys; then tip="$(tailscale ip -4 2>/dev/null | head -n1)"; fi
+    note "joined $(now)${tip:+, tailscale ip $tip} (key deleted)"
+    # The dashboard binds the Tailscale address it saw at start: restart it for a new tailnet address.
+    sys systemctl --no-block try-restart g5-panel.service >/dev/null 2>&1 || true
+    refresh "$@"
+    exit 0
+  fi
+  # Last line of the error, without anything that looks like a key.
+  why="$(printf '%s\n' "$out" | tail -n1 | sed 's/tskey-[A-Za-z0-9-]*/tskey-.../g' | cut -c1-120)"
+  log "try $i of $TRIES failed: $why"
+  [ "$i" -lt "$TRIES" ] || break
+  sleep "$WAIT"
+done
+note "failed $(now) after $TRIES tries: $why (key kept in /etc/g5/tailscale.key; next boot tries again)"
+refresh "$@"
+exit 1

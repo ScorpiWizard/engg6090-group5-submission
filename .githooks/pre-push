@@ -1,0 +1,20 @@
+#!/bin/sh
+# pre-push: block a push that would publish private data.
+# Scans every file version, file name and commit message in the commits being pushed
+# (for a new branch: all commits the remote does not have yet), not the work tree.
+# Works from any repository: git config core.hooksPath <absolute path of this folder>
+HOOK_DIR=$(cd "$(dirname "$0")" && pwd -P) || exit 1
+CHECKER="$HOOK_DIR/../tools/leak-check/leak_check.py"
+TOP=$(git rev-parse --show-toplevel) || exit 1
+if [ ! -f "$CHECKER" ]; then
+  echo "pre-push: leak checker not found at $CHECKER; push blocked." >&2
+  exit 1
+fi
+python3 "$CHECKER" --require-words --quiet --pre-push "$1" "$TOP"
+code=$?
+if [ "$code" -ne 0 ]; then
+  echo "pre-push: leak check failed (exit $code); push blocked. A leak in an earlier commit stays in" >&2
+  echo "  history even if a later commit removes it: rewrite those commits before pushing." >&2
+  exit 1
+fi
+exit 0

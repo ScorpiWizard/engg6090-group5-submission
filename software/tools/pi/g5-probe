@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+"""Pi side: send one probe command to the ESP32 probe firmware through robotd and print
+the "probe ..." result lines (design notes). Stdlib only.
+
+usage: g5-probe levels
+       g5-probe lowtest                               (which low pins are weak vs hard low)
+       g5-probe i2c [--all]                           (a bus with a mux at 0x70 also gets "probe mux ch N" lines)
+       g5-probe mux --sda 46 --scl 8                  (PCA9546 at 0x70: scan behind channels 0-3)
+       g5-probe watch [--ms 2000] [--pull-up]        (turn a wheel by hand meanwhile)
+       g5-probe motor GPIO [--duty 20] [--ms 200]     (WHEELS OFF THE GROUND; max 40 %, 500 ms)
+       g5-probe listen [--secs 10]                    (just print probe/fault lines)
+Socket: $G5_API_SOCK or /run/robotd/api.sock. Exit 0 = got probe lines, 1 = none / error.
+"""
+import argparse
+import json
+import os
+import socket
+import sys
+import time
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(prog="g5-probe", description=__doc__.split("\n\n")[0])
+    p.add_argument("--sock", default=os.environ.get("G5_API_SOCK", "/run/robotd/api.sock"))
+    sub = p.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("levels")
+    sub.add_parser("lowtest")
+    i2c = sub.add_parser("i2c")
+    i2c.add_argument("--all", action="store_true", help="every candidate pair (~10 s)")
+    mx = sub.add_parser("mux")
+    mx.add_argument("--sda", type=int, required=True)
+    mx.add_argument("--scl", type=int, required=True)
+    w = sub.add_parser("watch")
+    w.add_argument("--ms", type=int, default=2000)
+    w.add_argument("--pull-up", action="store_true", help="robot on a stand only")
+    m = sub.add_parser("motor")
+    m.add_argument("gpio", type=int)
+    m.add_argument("--duty", type=int, default=20)
+    m.add_argument("--ms", type=int, default=200)
+    ls = sub.add_parser("listen")
+    ls.add_argument("--secs", type=float, default=10)
+    a = p.parse_args(argv)
+
+    if a.cmd == "levels":
+        req, wait = {"cmd": "levels"}, 3.0
+    elif a.cmd == "lowtest":
+        req, wait = {"cmd": "lowtest"}, 3.0
+    elif a.cmd == "i2c":
+        req, wait = {"cmd": "i2c_pairs", "all": a.all}, 15.0 if a.all else 4.0
+    elif a.cmd == "mux":
+        req, wait = {"cmd": "mux", "sda": a.sda, "scl": a.scl}, 4.0
+    elif a.cmd == "watch":
+        req, wait = {"cmd": "watch", "ms": a.ms, "pull_up": a.pull_up}, a.ms / 1000 + 2.0
+    elif a.cmd == "motor":
+        req, wait = {"cmd": "motor_pulse", "gpio": a.gpio, "duty_pct": a.duty, "ms": a.ms}, a.ms / 1000 + 2.0
+    else:
+        req, wait = None, a.secs
+
+    try:
+        s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        s.connect(a.sock)
+    except OSError as e:
+        print(f"g5-probe: cannot connect to robotd at {a.sock}: {e}", file=sys.stderr)
+        return 1
+    f = s.makefile("rwb")
+
+    def send(obj):
+        f.write((json.dumps(obj) + "\n").encode())
+        f.flush()
+
+    send({"t": "hello", "v": 1, "name": "probe-cli"})
+    send({"t": "sub", "logs": True})
+    if req:
+        send({"t": "probe", **req})
+    deadline = time.monotonic() + wait
+    got = 0
+    while True:
+        left = deadline - time.monotonic()
+        if left <= 0:
+            break
+        s.settimeout(left)
+        try:
+            line = f.readline()
+        except (socket.timeout, TimeoutError):
+            break
+        if not line:
+            print("g5-probe: robotd closed the connection", file=sys.stderr)
+            break
+        try:
+            v = json.loads(line)
+        except ValueError:
+            continue
+        t = v.get("t")
+        if t == "error":
+            msg = str(v.get("msg"))
+            if a.cmd == "mux" and "probe cmd must be" in msg and req.get("cmd") == "mux":
+                # Older robotd without the "mux" API command: i2c --all also runs the mux scan
+                # on any pair that answers at 0x70. Slower (~15 s) and prints every pair.
+                print("g5-probe: robotd has no 'mux' yet; running i2c --all (mux lines follow)", file=sys.stderr)
+                req = {"cmd": "i2c_pairs", "all": True}
+                send({"t": "probe", **req})
+                deadline = time.monotonic() + 15.0
+                continue
+            print(f"g5-probe: robotd: {msg}", file=sys.stderr)
+            return 1
+        if t == "log":
+            text = v.get("text", "")
+            if text.startswith("probe") or text.startswith("fault"):
+                print(text, flush=True)
+                got += text.startswith("probe")
+                if "NotBuiltIn" in text:
+                    print("g5-probe: this firmware has no probe feature (just esp-build probe)", file=sys.stderr)
+                    return 1
+    if got == 0:
+        print("g5-probe: no probe lines (probe firmware flashed? just pi-logs -u robotd)", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

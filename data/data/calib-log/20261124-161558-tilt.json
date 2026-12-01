@@ -1,0 +1,23 @@
+{
+ "step": "tilt",
+ "time": "2026-11-24 16:15:42",
+ "meas": {
+  "accel": [
+   -19.316666666666666,
+   -106.96666666666667,
+   1012.2
+  ],
+  "g": 1018.0195682740529
+ },
+ "source": "/opt/g5/config/robot.toml",
+ "old": {
+  "imu.mount_roll_deg": 0.0,
+  "imu.mount_pitch_deg": 0.0
+ },
+ "new": {
+  "imu.mount_roll_deg": -6.03,
+  "imu.mount_pitch_deg": 1.09
+ },
+ "written": true,
+ "rc": 0
+}

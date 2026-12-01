@@ -1,0 +1,7 @@
+# REAL: robot-sw/runs/<id>/meta.json + events.jsonl.gz of runs 20261127-234811-auto, 20261127-235512-auto, 20261128-000143-auto, 20261128-001132-auto (extract_traces.py)
+# times (ms) and distances (mm) from the first raw red camera frame; fused = red confirmed by the 3-of-5 debounce (leg aborted); standstill = first telemetry with both wheel speeds 0
+run,first_raw_red_ms,fused_ms,standstill_ms,mm_at_fused,mm_at_standstill,raw_red_frames_to_fused,wheel_mm_s_at_fused
+234811,0,401,680,28.2,35.2,3,62 61
+235512,0,404,669,29.8,37.9,3,76 62
+000143,0,398,695,27.1,35.7,3,59 63
+001132,0,402,679,28.5,37.9,3,75 81

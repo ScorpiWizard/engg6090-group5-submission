@@ -1,0 +1,26 @@
+# Hand-placed maze (styrofoam walls placed by hand; the team 2026-11-26: walls not parallel, shift a few cm
+# between people, uneven joints). Only a [maze] section: use it ON TOP of the robot ranges, so the old
+# batch stays comparable and the robot draws stay the same per seed:
+#   g5-sim batch --n 400 --perturb sim/perturb.toml --maze-perturb sim/perturb-maze.toml
+#   g5-sim mazes --maze-perturb sim/perturb-maze.toml --n 6        (SVGs, sim/out/mazes/)
+# (A [maze] section inside a --perturb file works too.) Magnitudes uniform in [lo, hi], random sign.
+# Every number is an ESTIMATE from the team's words, not measured. Seeded: same seed = same maze.
+# Code: sim/src/perturb.rs draw_maze.
+
+[maze]
+shift_mm        = [30.0, 50.0]   # interior wall moved normal to itself
+rot_deg         = [2.0, 5.0]     # interior wall turned about a random point along it
+outer_shift_mm  = [0.0, 15.0]    # outer walls lean/shift a little
+outer_rot_deg   = [0.0, 1.0]
+panel_mm        = 600.0          # walls are ~600 mm panels ...
+panel_offset_mm = [5.0, 15.0]    # ... each a little in or out (steps at the joints)
+panel_rot_deg   = [0.0, 1.0]     # ... and a little twisted
+joint_gap_mm    = [0.0, 5.0]     # small gaps at joints
+free_end_mm     = [-40.0, 40.0]  # wall ends at a gap (end of x190, south end of x385): gap widths vary
+# validity (redraw until all hold): corridors stay passable, nothing closes
+corridor_mm      = [450.0, 550.0] # clear corridor width everywhere (hallway 582 nominal: 450..632)
+corridor_pair_mm = [300.0, 680.0] # parallel wall pairs this far apart count as corridors
+min_gap_mm       = 400.0          # clear width at a free wall end
+bottle_clear_mm  = 150.0          # bottle centre to the nearest wall (stand r ~52 + arm room)
+start_clear_mm   = 30.0           # robot at the start pose to the nearest wall
+max_tries        = 5000

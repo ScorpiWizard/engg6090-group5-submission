@@ -1,0 +1,16 @@
+panel-lan flag (this file only explains it; it is ignored)
+
+To let the dashboard answer on the local network, create an EMPTY file
+named  panel-lan  in this folder (bootfs/g5/ta/). Its content does not
+matter.
+
+- panel-lan present: the dashboard also listens on the robot's local
+  network address, port 8090, and accepts only private-range clients
+  (10.x, 172.16-31.x, 192.168.x, link-local) plus Tailscale.
+- panel-lan absent (default): the dashboard answers only on the robot
+  itself (127.0.0.1) and over Tailscale.
+
+Anyone on that local network can drive the robot while the flag is set.
+Use it only on a network you trust and delete the file when done. The
+change applies at the next boot. This file is not a secret and stays
+on the card.

@@ -1,0 +1,15 @@
+# g5 bottle detector (detector-pc). torch/torchvision come FIRST from the PyTorch CUDA index:
+#   uv pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128   (Blackwell sm_120 needs cu128+)
+# Nothing here needs a compiler.
+ultralytics>=8.4
+git+https://github.com/ultralytics/CLIP.git
+ftfy
+regex
+fastapi
+uvicorn
+opencv-python-headless
+numpy
+pillow
+psutil
+pytest
+httpx

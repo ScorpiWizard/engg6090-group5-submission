@@ -1,0 +1,40 @@
+part,file_step,file_stl,version,colour,material,quantity,mass_g,notes
+lower_deck,mechanical/parts/lower_deck.step,mechanical/parts/lower_deck.stl,rc5,black,PETG,1,208.9,2 holes drilled 3.4 mm for tail v2
+upper_deck,mechanical/parts/upper_deck.step,mechanical/parts/upper_deck.stl,rc5,black,PETG,1,139.3,
+rear_cover,mechanical/parts/rear_cover.step,mechanical/parts/rear_cover.stl,rc5,black,PETG,1,119.8,
+nose_cowl_v2,mechanical/parts/nose_cowl_v2.step,mechanical/parts/nose_cowl_v2.stl,v2,black,PETG,1,118.8,replaces rc5 nose_cowl; colour sensor screws into it
+wing_L_v2,mechanical/parts/wing_L_v2.step,mechanical/parts/wing_L_v2.stl,v2,black,PETG,1,,replaces rc5 wing_L; L+R pair 95.3 g
+wing_R_v2,mechanical/parts/wing_R_v2.step,mechanical/parts/wing_R_v2.stl,v2,black,PETG,1,,replaces rc5 wing_R; L+R pair 95.3 g
+battery_hatch_v3,mechanical/parts/battery_hatch_v3.step,mechanical/parts/battery_hatch_v3.stl,v3,black,PETG,1,35.1,replaces rc5 battery_hatch and hatch v2; snap-in
+stripe_wing_L_v2,mechanical/parts/stripe_wing_L_v2.step,mechanical/parts/stripe_wing_L_v2.stl,v2,white,PETG,1,,replaces rc5 stripe_wing_L; 4 trim parts 13.3 g
+stripe_wing_R_v2,mechanical/parts/stripe_wing_R_v2.step,mechanical/parts/stripe_wing_R_v2.stl,v2,white,PETG,1,,replaces rc5 stripe_wing_R; 4 trim parts 13.3 g
+headlight_L_v2,mechanical/parts/headlight_L_v2.step,mechanical/parts/headlight_L_v2.stl,v2,white,PETG,1,,replaces rc5 headlight_L; 4 trim parts 13.3 g
+headlight_R_v2,mechanical/parts/headlight_R_v2.step,mechanical/parts/headlight_R_v2.stl,v2,white,PETG,1,,replaces rc5 headlight_R; 4 trim parts 13.3 g
+tail_diffuser_v2,mechanical/parts/tail_diffuser_v2.step,mechanical/parts/tail_diffuser_v2.stl,v2,black,PETG,1,55.0,replaces rc5 tail_diffuser; 2 x M3x12 into the deck
+tof_pod_front_v2,mechanical/parts/tof_pod_front_v2.step,mechanical/parts/tof_pod_front_v2.stl,v2,black,PETG,1,14.1,replaces rc5 tof_pod_front
+radar_core,mechanical/parts/radar_core.step,mechanical/parts/radar_core.stl,v2 (radar dish),black,PETG,1,,replaces rc5 camera_mount; 8 radar parts 36.4 g
+radar_yoke,mechanical/parts/radar_yoke.step,mechanical/parts/radar_yoke.stl,v2 (radar dish),black,PETG,1,,camera mount v2; print with a brim
+radar_skirt_L,mechanical/parts/radar_skirt_L.step,mechanical/parts/radar_skirt_L.stl,v2 (radar dish),black,PETG,1,,camera mount v2
+radar_skirt_R,mechanical/parts/radar_skirt_R.step,mechanical/parts/radar_skirt_R.stl,v2 (radar dish),black,PETG,1,,camera mount v2
+radar_dish_back,mechanical/parts/radar_dish_back.step,mechanical/parts/radar_dish_back.stl,v2 (radar dish),black,PETG,1,,camera mount v2
+radar_dish_rim,mechanical/parts/radar_dish_rim.step,mechanical/parts/radar_dish_rim.stl,v2 (radar dish),white,PETG,1,,camera mount v2
+radar_rim_pins,mechanical/parts/radar_rim_pins.step,mechanical/parts/radar_rim_pins.stl,v2 (radar dish),white,PETG,1,,camera mount v2; one file holds a set of 4 pins
+radar_whip,mechanical/parts/radar_whip.step,mechanical/parts/radar_whip.stl,v2 (radar dish),white,PETG,1,,camera mount v2; trim
+usb_pod,mechanical/parts/usb_pod.step,mechanical/parts/usb_pod.stl,rc5,black,PETG,1,16.4,
+motor_mount_L,mechanical/parts/motor_mount_L.step,mechanical/parts/motor_mount_L.stl,rc5,black,PETG,1,,L+R pair 16.0 g; corrected hole pattern
+motor_mount_R,mechanical/parts/motor_mount_R.step,mechanical/parts/motor_mount_R.stl,rc5,black,PETG,1,,L+R pair 16.0 g; corrected hole pattern
+hub_L,mechanical/parts/hub_L.step,mechanical/parts/hub_L.stl,rc5,black,PETG,1,,L+R pair 10.4 g; 1.0 mm floor over the M4 nut
+hub_R,mechanical/parts/hub_R.step,mechanical/parts/hub_R.stl,rc5,black,PETG,1,,L+R pair 10.4 g; 1.0 mm floor over the M4 nut
+caster_saddle,mechanical/parts/caster_saddle.step,mechanical/parts/caster_saddle.stl,rc5,black,PETG,1,9.8,
+esp32_clamp,mechanical/parts/esp32_clamp.step,mechanical/parts/esp32_clamp.stl,rc5,black,PETG,1,8.8,
+tof_pod_left,mechanical/parts/tof_pod_left.step,mechanical/parts/tof_pod_left.stl,rc5,white,PETG,1,,L+R pair 13.8 g
+tof_pod_right,mechanical/parts/tof_pod_right.step,mechanical/parts/tof_pod_right.stl,rc5,white,PETG,1,,L+R pair 13.8 g
+arm_ring,mechanical/parts/arm_ring.step,mechanical/parts/arm_ring.stl,rc5,white,PETG,1,,7 small trim parts 21.5 g
+stripe_hatch,mechanical/parts/stripe_hatch.step,mechanical/parts/stripe_hatch.stl,rc5,white,PETG,1,,7 small trim parts 21.5 g; see README unknowns
+stripe_roof_L,mechanical/parts/stripe_roof_L.step,mechanical/parts/stripe_roof_L.stl,rc5,white,PETG,1,,7 small trim parts 21.5 g
+stripe_roof_R,mechanical/parts/stripe_roof_R.step,mechanical/parts/stripe_roof_R.stl,rc5,white,PETG,1,,7 small trim parts 21.5 g
+stripe_spine,mechanical/parts/stripe_spine.step,mechanical/parts/stripe_spine.stl,rc5,white,PETG,1,,7 small trim parts 21.5 g
+switch_bezel,mechanical/parts/switch_bezel.step,mechanical/parts/switch_bezel.stl,rc5,white,PETG,1,,7 small trim parts 21.5 g
+tail_bar,mechanical/parts/tail_bar.step,mechanical/parts/tail_bar.stl,rc5,white,PETG,1,,7 small trim parts 21.5 g
+wheel_blade_L_v2,mechanical/parts/wheel_blade_L_v2.step,mechanical/parts/wheel_blade_L_v2.stl,v2,white,PETG,1,,replaces rc5 wheel_blade_L; L+R pair 5.5 g
+wheel_blade_R_v2,mechanical/parts/wheel_blade_R_v2.step,mechanical/parts/wheel_blade_R_v2.stl,v2,white,PETG,1,,replaces rc5 wheel_blade_R; L+R pair 5.5 g

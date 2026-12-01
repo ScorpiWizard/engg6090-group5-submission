@@ -1,0 +1,8 @@
+{
+ "step": "arm",
+ "time": "2026-11-24 16:55:05",
+ "meas": {},
+ "source": "/opt/g5/config/robot.toml",
+ "refused": "not confirmed",
+ "rc": 2
+}

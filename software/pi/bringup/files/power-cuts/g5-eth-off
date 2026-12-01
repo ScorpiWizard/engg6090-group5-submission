@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# g5-eth-off: run once per boot by g5-eth-off.service (installed by g5-power-cuts apply).
+# Waits up to G5_ETH_WAIT (20) s for a cable on eth0. Cable seen: leave eth0 alone (it stays a way
+# in when Wi-Fi breaks). No cable: tell NetworkManager to leave eth0 alone for this boot (runtime
+# only, not saved; NM does not touch an unmanaged device), then put the link down (saves about 40 mA
+# on a 3B+). Next boot decides again.
+# Plugged a cable in later this boot? sudo nmcli device set eth0 managed yes
+# Always exits 0 and prints exactly one line (goes to the journal).
+set -uo pipefail
+IF=${G5_ETH_IF:-eth0}
+NET=${G5_SYSFS_NET:-/sys/class/net}
+WAIT=${G5_ETH_WAIT:-20}
+dev="$NET/$IF"
+[ -e "$dev" ] || { echo "g5-eth-off: no $IF, nothing to do"; exit 0; }
+carrier() { cat "$dev/carrier" 2>/dev/null; }
+# Reading carrier fails while the link is administratively down (NM normally sets it up first).
+[ -n "$(carrier)" ] || ip link set "$IF" up 2>/dev/null || true
+i=0
+while :; do
+  if [ "$(carrier)" = 1 ]; then
+    echo "g5-eth-off: cable on $IF (carrier after ${i}s), leaving it on"
+    exit 0
+  fi
+  [ "$i" -ge "$WAIT" ] && break
+  sleep 1
+  i=$((i + 1))
+done
+nm="not installed"
+if command -v nmcli >/dev/null 2>&1; then
+  if nmcli device set "$IF" managed no 2>/dev/null; then nm="unmanaged"; else nm="unmanage FAILED"; fi
+fi
+if ip link set "$IF" down 2>/dev/null; then link="down"; else link="down FAILED"; fi
+echo "g5-eth-off: no cable on $IF after ${WAIT}s: NetworkManager $nm, link $link (undo: sudo nmcli device set $IF managed yes)"
+exit 0

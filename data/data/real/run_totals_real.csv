@@ -1,0 +1,7 @@
+# inbound = in1 send -> in8 done; bottle_section = in8 done -> after_inbound (180) done; grab_macro = grab started -> done; return = after_inbound done -> rt8 done; deposit_tail = rt8 done -> meta.end_ts
+run,mode,duration_s,scored_s,red_wait_s,start_to_in1_s,inbound_s,bottle_section_s,grab_macro_s,return_s,deposit_tail_s,git_rev,result
+230142,auto,169.657,155.57,0,0.87,72.6,33.63,14.3,48.53,14.5,ad2f7dc,done
+232800,auto,182.432,154.36,13.76,0.88,73.11,43.94,16.41,50.27,14.61,3b1d4b1,done
+000350,auto,179.581,165.37,0,0.86,68.16,44.29,16.48,52.11,14.54,259e28d,done
+001132,auto,172.185,153.93,4.0,0.84,65.84,43.44,16.34,47.85,14.66,6d766b3,done
+225546,assisted,217.285,203.21,0,4.91,83.56,53.03,7.68,61.24,15.05,ad2f7dc,done

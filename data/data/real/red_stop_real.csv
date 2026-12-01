@@ -1,0 +1,15 @@
+# aligned on the wall clock (vision ts is a separate clock); distance = mean of L/R encoder travel, mm/count from run robot_toml (pi*D/cpr); standstill = first telemetry with wheel_mm_s [0,0]
+run,fused_src,fused_why,first_raw_red_before_fused_ms,standstill_after_fused_ms,wheel_mm_s_at_fused,moving_at_fused,mm_first_red_to_stop,mm_fused_to_stop
+232445,camera,camera red,198,234,8 8,yes,0.5,-0.6
+234811,camera,camera red,401,279,62 61,yes,35.2,7.0
+234811,camera,camera red,398,29,0 0,no,0.0,0.0
+235025,camera,camera red,398,45,0 0,no,0.0,0.0
+235025,camera,camera red,390,19,0 0,no,0.0,0.0
+235512,camera,camera red,404,265,76 62,yes,37.9,8.2
+235512,camera,camera red,398,31,0 0,no,0.0,0.0
+235512,camera,camera red,400,43,0 0,no,0.0,0.0
+235512,camera,camera red,399,4,0 0,no,0.0,0.0
+235512,camera,camera red,396,1,0 0,no,0.0,0.0
+235512,camera,camera red,399,19,0 0,no,0.0,0.0
+000143,camera,camera red,398,297,59 63,yes,35.7,8.6
+001132,camera,camera red,402,277,75 81,yes,37.9,9.4

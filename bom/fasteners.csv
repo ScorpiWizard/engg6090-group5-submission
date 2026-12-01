@@ -1,0 +1,15 @@
+fastener,size,quantity,where_used,count_basis
+Machine screw,M3 x 12,29,"Upper deck to lower deck (6), caster saddle (2), step-down converter (4), ESP32 clamp (2), ToF pods left, right and front (2 each), camera mount v2 core to lower deck (2, same holes as the rc5 camera mount), camera mount v2 yoke to core (1), body v2 wings into the cowl posts (4), tail v2 to lower deck (2). rc5 CAD count 22, plus 4 + 2 + 1 from the later fixes.",estimate
+Hex nut,M3,42,"Captive nuts for: upper deck (6), rear cover and tail bar (1), motor mounts (2 each), caster (4), caster saddle (2), arm base corners (4, glued), step-down converter (4), ESP32 clamp (2), ToF pods (2 each), camera mount v2 core (2) and yoke (1), body v2 wings (4), tail v2 (2). rc5 CAD count 35, plus 4 + 2 + 1 from the later fixes.",estimate
+Machine screw,M3 x 16,5,"Nose cowl v2 to lower deck from below (4, self-tapping; same screws as the rc5 cowl), rear cover and tail bar (1, into a nut)",counted from CAD
+Machine screw,M3 x 8,12,"Motor mounts (2 each), caster plate (4), motor driver MDD3A (4)",counted from CAD
+Machine screw,M3 x 6,12,"Motors to motor mounts (4 each, motor's own thread), robot arm base plate (4)",counted from CAD
+Set screw,M3 x 8,2,"Wheel hub onto the motor shaft flat, one per hub (self-tapping into the hub)",counted from CAD
+Screw,M4 x 25,2,"Wheel hub axial screw, one per wheel",counted from CAD
+Hex nut,M4,2,"Wheel hub captive nut, one per wheel",counted from CAD
+Nylon screw,M2.5 x 10,4,Raspberry Pi to upper deck (counted on the Pi 4 model in the CAD; the Pi 3 Model B+ on the robot has the same 58 x 49 mm hole pattern),counted from CAD
+Nylon hex nut,M2.5,4,Raspberry Pi mounting nuts,counted from CAD
+Screw,M2 x 10,21,"Servo driver (4), planned perfboard position (4), I2C multiplexer (4), Qwiic hub (4), IMU (1), camera to camera mount v2 (4, self-tapping from the lens side). rc5 CAD count 17, plus 4 for the camera. The robot carries a breadboard where the drawings show the perfboard; how it is held is not recorded.",estimate
+Hex nut,M2,17,"Servo driver (4), planned perfboard position (4), I2C multiplexer (4), Qwiic hub (4), IMU (1). The robot carries a breadboard where the drawings show the perfboard; whether those 4 are fitted is not recorded.",counted from CAD
+Self-tapping screw,M2 x 6,14,"ToF sensors to their pods (4 each), colour sensor to nose cowl (2). rc5 CAD count 18, minus the 4 camera screws that camera mount v2 replaces with M2 x 10.",estimate
+Self-tapping screw,M2 x 12,2,"Camera mount v2 dish pivots, through skirt and yoke arm into the dish",estimate

@@ -1,0 +1,96 @@
+{
+ "step": "tof",
+ "time": "2026-11-24 15:51:09",
+ "meas": {
+  "cover_left": {
+   "base": [
+    null,
+    154.5,
+    371.5
+   ],
+   "covered": [
+    22.5,
+    155.0,
+    376.5
+   ]
+  },
+  "cover_front": {
+   "base": [
+    24,
+    155.0,
+    376.0
+   ],
+   "covered": [
+    null,
+    16.0,
+    372.5
+   ]
+  },
+  "cover_right": {
+   "base": [
+    null,
+    14.0,
+    371.0
+   ],
+   "covered": [
+    null,
+    155.0,
+    20.5
+   ]
+  },
+  "left_raw": [
+   104.0,
+   204.0,
+   404.0
+  ],
+  "left_true": [
+   100.0,
+   200.0,
+   400.0
+  ],
+  "left_resid_mm": 0.0,
+  "front_raw": [
+   102.0,
+   202.0,
+   403.0
+  ],
+  "front_true": [
+   100.0,
+   200.0,
+   400.0
+  ],
+  "front_resid_mm": 0.21347214933118153,
+  "right_raw": [
+   97.0,
+   200.0,
+   402
+  ],
+  "right_true": [
+   100.0,
+   200.0,
+   400.0
+  ],
+  "right_resid_mm": 0.8446530691369389
+ },
+ "source": "/opt/g5/config/robot.toml",
+ "old": {
+  "tof.left.scale": 1.0,
+  "tof.left.offset_mm": 0.0,
+  "tof.front.scale": 1.0,
+  "tof.front.offset_mm": 0.0,
+  "tof.right.scale": 1.0,
+  "tof.right.offset_mm": 0.0,
+  "tof.range_trusted": 0.0
+ },
+ "new": {
+  "tof.left.scale": 1.0,
+  "tof.left.offset_mm": -4.0,
+  "tof.front.scale": 0.9964,
+  "tof.front.offset_mm": -1.5,
+  "tof.right.scale": 0.9845,
+  "tof.right.offset_mm": 3.9,
+  "tof.range_trusted": 1.0
+ },
+ "written": true,
+ "rc": 0
+}

@@ -1,0 +1,20 @@
+# g5-robot: Ethernet off when no cable is plugged in at boot (power saving). Installed by
+# pi/bringup/pi/g5-power-cuts. DefaultDependencies=no so multi-user.target does not wait the
+# up-to-20 s carrier check (targets get After= on wanted units otherwise); nothing waits on it,
+# and it is not ordered against network-online.target, so it never holds up boot or SSH.
+[Unit]
+Description=g5: Ethernet off when no cable at boot (power saving)
+DefaultDependencies=no
+After=basic.target NetworkManager.service
+Conflicts=shutdown.target
+Before=shutdown.target
+ConditionPathExists=/sys/class/net/eth0
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/g5-eth-off
+TimeoutStartSec=45
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

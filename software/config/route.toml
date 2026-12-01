@@ -1,0 +1,242 @@
+# route.toml — the maze run as legs, in AXLE terms (Group 5 maze robot).
+# Source: (design notes) (Fig 1.39 of the lab manual; whole route is an ESTIMATE
+# until the real maze is walked with a tape). Converted for protocol v1 by the team 2026-11-24:
+#  - turn sign flipped: + = LEFT (counter-clockwise). The note used + = right.
+#  - front stops: stop.mm = axle-to-front-wall distance = note's "front <" value + 100 (the note
+#    assumed the sensor 100 mm ahead of the axle). The ESP32 converts with tof.front.y_mm (211.8 per
+#    rc5) from robot.toml, so a moved sensor is one edit there, never here.
+#  - speed_mm_s = note's speed fraction x 400 (limits.max_speed_mm_s); max_dist_mm = 1.4 x expected + 200
+#    (old Config.h:212 fault rule).
+#  - FIX 2026-11-24 (200-run simulator Monte Carlo; sim/routes/fixed.toml): every
+#    front_wall stop that means a corner is >= 250 (nose ~215 mm ahead of the axle + safety.front_stop_mm 25;
+#    under ~250 the ESP32's TooClose stop fires first). in1, rt6, rt8 were distance stops that drove the nose
+#    into the wall: now front_wall 250. rt7 217 -> 250. in2 drives the corridor centre (setpoint 0): the gap
+#    at the end of wall x190 is only ~390 mm in the figure. in5 slowed to 120 mm/s (red-light creep).
+#    measure: every front_wall mm = axle-to-wall where the turn must happen (tape, P-route); the x190 gap width.
+#  - HAND-PLACED MAZE 2026-11-26 (sim --maze-perturb sim/perturb-maze.toml: walls shifted 30..50 mm, turned
+#    2..5 deg, uneven panels): in6 holds 200 mm off the lamp wall (centre mode drifted into the SE pocket
+#    corner, its right side is open at the start); the light leg's turn goes when the lamp is out of view
+#    (g5-run). 300 runs: perturbed 61.8 -> 85.0 %, nominal 92.7 -> 93.3 %. rt3 must stay centre (setpoint
+#    200/240 on the right: 40/85 %).
+#  - FRONT PAD 2026-11-27 (real auto runs 20261127-2157xx: front_wall 250 ended at a front reading of 32-36 mm,
+#    ~30 mm nose gap, only ~26 mm spin slack: wall ~246 mm from the axle vs 219 mm spin radius; the front bumped a wall).
+#    Corner stops raised: in1 in3 rt4 rt6 250 -> 270, in2 270 -> 285, in6 rt1 265 -> 285, rt5 272 -> 285, rt7 rt8 250 -> 280.
+#    Spin slack now >= ~51 mm (reading at stop ~58+ mm). Lowest front_wall is 270, so robot.toml safety.front_stop_mm
+#    (45) must stay <= 270 - 225. Untouched: in4 375, in5 290 (light), in7 297, in8 450 (bottle), rt2 290, rt3 333.
+#    in1/in3/rt4 limit: the next leg starts 20 mm further from the far wall (in3 -> in4 passes the end of x385):
+#    fine in the real maze (corridors 481-675 mm); in the sim's narrow perturbed maze (450-550) in4/rt5 touch x385 more.
+#  - CLAW PAD 2026-11-27 (assisted run 20261127-225546: stops read 55-90 mm, spins 50-86; the arm's "ready" pose puts the claw
+#    tip ~253 mm ahead of the axle at z 135 (armgeo fk), ~38 mm past the nose and below the wall tops, so claw gap = reading - ~45).
+#    Inbound (arm in ready): in2 in6 in7 -> 320, in3 in5 -> 310, in1 -> 300 (claw gap ~45-60 mm, reading ~88-108). Return (carry pose,
+#    claw 378 mm up, over the 250 walls; nose limits): rt1 rt2 rt5 rt7 rt8 -> 310, rt4 rt6 -> 300 (nose gap ~85-95). in1/in3/rt4/rt6
+#    stay lower: higher turns land the next leg on the x190/x385 wall ends (sim in2 MaxDistance). Sim 1000: real-width 92.5 -> 92.3 %,
+#    real perturbed 90.6 -> 87.5 %, nominal 93.1 -> 92.3 %.
+# Fields per leg: id, kind (follow_wall | straight | turn), side (left | right | both | auto),
+# setpoint_mm (axle-to-wall; 0 = corridor centre), stop = {type = distance | front_wall | side_open | none,
+# mm, side}, speed_mm_s, timeout_s, max_dist_mm, turn_after_deg (+ = left; expands to a separate turn
+# leg "<id>.turn"), traffic_light (the red-light leg, inbound only), bottle (ends near the bottle:
+# then bottle approach + grab), note.
+# Grading (lab manual): collision -5 %, running red -10 %, gripper failure -20 %, 3 min target.
+
+schema = 1
+name = "default"
+
+[after_inbound]
+turn_deg  = 180.0 # deg, + = left: the 180 in the end hallway after the grab (spin direction free)
+timeout_s = 6.0   # s
+
+# ------------------------------ inbound ------------------------------
+
+[[inbound]]
+id = "in1"
+kind = "follow_wall"
+side = "left"
+setpoint_mm = 0
+stop = { type = "front_wall", mm = 300 } # was distance 1360 (nose hit the north wall in the sim); keep 270: higher turns put in2 against the end of x190 (sim 300: in2 MaxDistance 27 -> 68/1000) | measure: P-route
+speed_mm_s = 350
+timeout_s = 12.0
+max_dist_mm = 2104
+turn_after_deg = -90.0
+note = "Start zone north along corridor A to the north wall (front_wall 250)."
+
+[[inbound]]
+id = "in2"
+kind = "follow_wall"
+side = "left"
+setpoint_mm = 0 # corridor centre (was 200: hit the end of wall x190 197/200 in the sim) | measure: gap width at x190
+stop = { type = "front_wall", mm = 320 } # real-maze sim 2026-11-27: 300 here, 270 on in1/in3/rt4/rt6 (wall ends)
+speed_mm_s = 300
+timeout_s = 8.0
+max_dist_mm = 970
+turn_after_deg = -90.0
+note = "East through the ~390 mm gap along the top wall, centred. Gap is tight (287 mm body): measure; needs >= ~460 for a wall follow at 200."
+
+[[inbound]]
+id = "in3"
+kind = "follow_wall"
+side = "right"
+setpoint_mm = 0
+stop = { type = "front_wall", mm = 310 }
+speed_mm_s = 350
+timeout_s = 14.0
+max_dist_mm = 2062
+turn_after_deg = 90.0
+note = "South down corridor B. Left wall ends ~1.2 m in (open area): not a cue."
+
+[[inbound]]
+id = "in4"
+kind = "follow_wall"
+side = "right"
+setpoint_mm = 240 # hold 240 mm off the right wall (was 0 = centre: scraped wall x385 on a hand-placed maze, in4 -> x385 touches 6/300 -> 1/300) | measure: axle-to-wall on the bottom strip
+stop = { type = "front_wall", mm = 375 }
+speed_mm_s = 300
+timeout_s = 9.0
+max_dist_mm = 1040
+turn_after_deg = 90.0
+note = "East along the bottom strip; axle ends under the lamp centre line."
+
+[[inbound]]
+id = "in5"
+kind = "follow_wall"
+side = "left"
+setpoint_mm = 0
+stop = { type = "front_wall", mm = 310 }
+speed_mm_s = 70 # slow: a red seen mid-leg stops well under 50 mm (120 still crept up to 66 mm in the run-logic audit sim; 70 = 0 % red runs, +2 s) | measure: stop distance on red
+timeout_s = 10.0
+max_dist_mm = 900
+turn_after_deg = -90.0
+traffic_light = true
+note = "North toward the lamp wall. TRAFFIC LIGHT leg: starts only with a fresh light reading; red = abort at once and hold, green = go."
+
+[[inbound]]
+id = "in6"
+kind = "follow_wall"
+side = "left"
+setpoint_mm = 200 # hold 200 mm off the lamp/block_south wall (was 0 = centre: right side is open at the start, so on a hand-placed maze it drifted into the SE pocket corner; sim perturbed maze 79.0 -> 85.0 %, nominal 92.7 -> 93.3 %) | measure: robot clears the lamp housing
+stop = { type = "front_wall", mm = 320 } # real-maze sim 2026-11-27: 300 here, 270 on in1/in3/rt4/rt6 (wall ends)
+speed_mm_s = 300
+timeout_s = 9.0
+max_dist_mm = 1180
+turn_after_deg = 90.0
+note = "East under the lamp wall (lamp housing may stick out: left reading may jump)."
+
+[[inbound]]
+id = "in7"
+kind = "follow_wall"
+side = "right"
+setpoint_mm = 0
+stop = { type = "front_wall", mm = 320 }
+speed_mm_s = 350
+timeout_s = 12.0
+max_dist_mm = 1992
+turn_after_deg = 90.0
+note = "North up the right corridor into the end hallway."
+
+[[inbound]]
+id = "in8"
+kind = "follow_wall"
+side = "right"
+setpoint_mm = 0
+stop = { type = "front_wall", mm = 450 }
+speed_mm_s = 120
+timeout_s = 15.0
+max_dist_mm = 2720
+bottle = true
+note = "West along the 2.35 m end hallway to the bottle. Stops at [bottle] search distance; then bottle approach + grab."
+
+# ------------------------------ return (after the grab + 180; walls and turns mirrored, no lamp) ------------------------------
+
+[[return]]
+id = "rt1"
+kind = "follow_wall"
+side = "left"
+setpoint_mm = 0
+stop = { type = "front_wall", mm = 310 } # real-maze sim 2026-11-27: 300 here, 270 on in1/in3/rt4/rt6 (wall ends)
+speed_mm_s = 300
+timeout_s = 14.0
+max_dist_mm = 2720
+turn_after_deg = -90.0
+note = "in8 reversed (east)."
+
+[[return]]
+id = "rt2"
+kind = "follow_wall"
+side = "left"
+setpoint_mm = 0
+stop = { type = "front_wall", mm = 310 }
+speed_mm_s = 300
+timeout_s = 14.0
+max_dist_mm = 1992
+turn_after_deg = -90.0
+note = "in7 reversed (south)."
+
+[[return]]
+id = "rt3"
+kind = "follow_wall"
+side = "right"
+setpoint_mm = 0
+stop = { type = "front_wall", mm = 333 }
+speed_mm_s = 300
+timeout_s = 14.0
+max_dist_mm = 1180
+turn_after_deg = 90.0
+note = "in6 reversed (west). Lamp ignored."
+
+[[return]]
+id = "rt4"
+kind = "follow_wall"
+side = "right"
+setpoint_mm = 0
+stop = { type = "front_wall", mm = 300 }
+speed_mm_s = 300
+timeout_s = 14.0
+max_dist_mm = 900
+turn_after_deg = -90.0
+note = "in5 reversed (south)."
+
+[[return]]
+id = "rt5"
+kind = "follow_wall"
+side = "left"
+setpoint_mm = 0
+stop = { type = "front_wall", mm = 310 } # real-maze sim 2026-11-27: 300 here, 270 on in1/in3/rt4/rt6 (wall ends)
+speed_mm_s = 300
+timeout_s = 14.0
+max_dist_mm = 1040
+turn_after_deg = -90.0
+note = "in4 reversed (west)."
+
+[[return]]
+id = "rt6"
+kind = "follow_wall"
+side = "left"
+setpoint_mm = 0
+stop = { type = "front_wall", mm = 300 } # was distance 1330 (nose into the wall) | measure: P-route
+speed_mm_s = 300
+timeout_s = 14.0
+max_dist_mm = 2062
+turn_after_deg = 90.0
+note = "in3 reversed (north) to the wall just past the turn point (front_wall 250)."
+
+[[return]]
+id = "rt7"
+kind = "follow_wall"
+side = "right"
+setpoint_mm = 0
+stop = { type = "front_wall", mm = 310 } # was 217 (under the TooClose limit); 280 -> 300 real-maze sim 2026-11-27 | measure: P-route
+speed_mm_s = 300
+timeout_s = 14.0
+max_dist_mm = 970
+turn_after_deg = 90.0
+note = "in2 reversed (west) through the gap."
+
+[[return]]
+id = "rt8"
+kind = "follow_wall"
+side = "right"
+setpoint_mm = 0
+stop = { type = "front_wall", mm = 480 } # main 2026-11-27: 440 -> 480 so the bottle centre (~y 110) lands ~40 mm inside the ESTIMATED start square edge (y 69), front ~90 mm off the wall; the team to tape the real square. was distance 1450 (nose into the wall); 280 -> 300 -> 310; 440 2026-11-27: the finish floor set-down (armgeo bottle_floor_lower) holds the bottle at y 370 (r 20, front 390) and the claw tip at y 409, z 267: auto run 230142 stopped at 300 (front reading 92) and set the bottle into the wall. 440 = bottle 50 mm off the wall, claw tip ~30; nose ends at y ~225 inside the start square (y 69-306), axle outside it | measure: P-route
+speed_mm_s = 300
+timeout_s = 14.0
+max_dist_mm = 2230
+note = "in1 reversed (south) into the start zone. Then finish (deposit if [arm] deposit_at_finish)."

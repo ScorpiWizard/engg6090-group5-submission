@@ -1,0 +1,25 @@
+[package]
+name = "g5-link"
+description = "Pi side of the Pi <-> ESP32 serial link: async framed reader/writer over g5-protocol, serial open with DTR/RTS off"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+default = ["serial"]
+# Real serial ports (tokio-serial). Off = only the generic framed IO (handy for tests and tools).
+serial = ["dep:tokio-serial", "dep:libc"]
+
+[dependencies]
+g5-protocol.workspace = true
+tokio = { workspace = true }
+serde.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+tokio-serial = { workspace = true, optional = true }
+libc = { workspace = true, optional = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["rt-multi-thread"] }

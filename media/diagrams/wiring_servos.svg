@@ -1,0 +1,617 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="468pt" height="410.4pt" viewBox="0 0 468 410.4" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 410.4 
+L 468 410.4 
+L 468 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="line2d_1">
+    <path d="M 126 73.44 
+L 198 73.44 
+" clip-path="url(#p74015cedb0)" style="fill: none; stroke: #d55e00"/>
+   </g>
+   <g id="patch_2">
+    <path d="M 192.24 73.44 
+Q 195.12 73.44 196.881966 73.44 
+" style="fill: none; stroke: #d55e00; stroke-linecap: round"/>
+    <path d="M 194.081966 72.04 
+L 196.881966 73.44 
+L 194.081966 74.84 
+z
+" style="fill: #d55e00; stroke: #d55e00; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 126 151.2 
+L 198 151.2 
+" clip-path="url(#p74015cedb0)" style="fill: none; stroke: #0072b2"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 126 205.2 
+L 198 205.2 
+" clip-path="url(#p74015cedb0)" style="fill: none; stroke-dasharray: 4,2; stroke-dashoffset: 0; stroke: #e69f00"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 192.24 205.2 
+Q 195.12 205.2 196.881966 205.2 
+" style="fill: none; stroke: #e69f00; stroke-linecap: round"/>
+    <path d="M 194.081966 203.8 
+L 196.881966 205.2 
+L 194.081966 206.6 
+z
+" style="fill: #e69f00; stroke: #e69f00; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_4">
+    <path d="M 288 64.8 
+L 356.4 64.8 
+" clip-path="url(#p74015cedb0)" style="fill: none; stroke: #e69f00"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 350.64 64.8 
+Q 353.52 64.8 355.281966 64.8 
+" style="fill: none; stroke: #e69f00; stroke-linecap: round"/>
+    <path d="M 352.481966 63.4 
+L 355.281966 64.8 
+L 352.481966 66.2 
+z
+" style="fill: #e69f00; stroke: #e69f00; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_5">
+    <path d="M 288 94.32 
+L 356.4 94.32 
+" clip-path="url(#p74015cedb0)" style="fill: none; stroke: #e69f00"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 350.64 94.32 
+Q 353.52 94.32 355.281966 94.32 
+" style="fill: none; stroke: #e69f00; stroke-linecap: round"/>
+    <path d="M 352.481966 92.92 
+L 355.281966 94.32 
+L 352.481966 95.72 
+z
+" style="fill: #e69f00; stroke: #e69f00; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_6">
+    <path d="M 288 123.84 
+L 356.4 123.84 
+" clip-path="url(#p74015cedb0)" style="fill: none; stroke: #e69f00"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 350.64 123.84 
+Q 353.52 123.84 355.281966 123.84 
+" style="fill: none; stroke: #e69f00; stroke-linecap: round"/>
+    <path d="M 352.481966 122.44 
+L 355.281966 123.84 
+L 352.481966 125.24 
+z
+" style="fill: #e69f00; stroke: #e69f00; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_7">
+    <path d="M 288 153.36 
+L 356.4 153.36 
+" clip-path="url(#p74015cedb0)" style="fill: none; stroke: #e69f00"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 350.64 153.36 
+Q 353.52 153.36 355.281966 153.36 
+" style="fill: none; stroke: #e69f00; stroke-linecap: round"/>
+    <path d="M 352.481966 151.96 
+L 355.281966 153.36 
+L 352.481966 154.76 
+z
+" style="fill: #e69f00; stroke: #e69f00; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_8">
+    <path d="M 288 182.88 
+L 356.4 182.88 
+" clip-path="url(#p74015cedb0)" style="fill: none; stroke: #e69f00"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 350.64 182.88 
+Q 353.52 182.88 355.281966 182.88 
+" style="fill: none; stroke: #e69f00; stroke-linecap: round"/>
+    <path d="M 352.481966 181.48 
+L 355.281966 182.88 
+L 352.481966 184.28 
+z
+" style="fill: #e69f00; stroke: #e69f00; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_9">
+    <path d="M 288 212.4 
+L 356.4 212.4 
+" clip-path="url(#p74015cedb0)" style="fill: none; stroke: #e69f00"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 350.64 212.4 
+Q 353.52 212.4 355.281966 212.4 
+" style="fill: none; stroke: #e69f00; stroke-linecap: round"/>
+    <path d="M 352.481966 211 
+L 355.281966 212.4 
+L 352.481966 213.8 
+z
+" style="fill: #e69f00; stroke: #e69f00; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_10">
+    <path d="M 5.76 261.36 
+L 462.24 261.36 
+" clip-path="url(#p74015cedb0)" style="fill: none; stroke: #333333; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_11">
+    <path d="M 5.76 273.6 
+L 462.24 273.6 
+" clip-path="url(#p74015cedb0)" style="fill: none; stroke: #333333; stroke-width: 0.6; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_12">
+    <path d="M 5.76 285.48 
+L 462.24 285.48 
+" clip-path="url(#p74015cedb0)" style="fill: none; stroke: #bbbbbb; stroke-width: 0.4; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_13">
+    <path d="M 5.76 297.36 
+L 462.24 297.36 
+" clip-path="url(#p74015cedb0)" style="fill: none; stroke: #bbbbbb; stroke-width: 0.4; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_14">
+    <path d="M 5.76 309.24 
+L 462.24 309.24 
+" clip-path="url(#p74015cedb0)" style="fill: none; stroke: #bbbbbb; stroke-width: 0.4; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_15">
+    <path d="M 5.76 321.12 
+L 462.24 321.12 
+" clip-path="url(#p74015cedb0)" style="fill: none; stroke: #bbbbbb; stroke-width: 0.4; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_16">
+    <path d="M 5.76 333 
+L 462.24 333 
+" clip-path="url(#p74015cedb0)" style="fill: none; stroke: #bbbbbb; stroke-width: 0.4; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_17">
+    <path d="M 5.76 344.88 
+L 462.24 344.88 
+" clip-path="url(#p74015cedb0)" style="fill: none; stroke: #bbbbbb; stroke-width: 0.4; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_18">
+    <path d="M 5.76 356.76 
+L 462.24 356.76 
+" clip-path="url(#p74015cedb0)" style="fill: none; stroke: #bbbbbb; stroke-width: 0.4; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_19">
+    <path d="M 5.76 377.64 
+L 462.24 377.64 
+" clip-path="url(#p74015cedb0)" style="fill: none; stroke: #bbbbbb; stroke-width: 0.4; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_20">
+    <path d="M 5.76 377.64 
+L 462.24 377.64 
+" clip-path="url(#p74015cedb0)" style="fill: none; stroke: #333333; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="text_1">
+    <text style="font: 700 11px 'Times New Roman', Times, serif; text-anchor: start" x="5.76" y="13.985547" transform="rotate(-0 5.76 13.985547)">Arm servos</text>
+   </g>
+   <g id="text_2">
+    <text style="fill: #555555; font: 9px 'Times New Roman', Times, serif; text-anchor: start" x="5.76" y="28.082109" transform="rotate(-0 5.76 28.082109)">PCA9685 servo driver, 50 Hz, 400-2700 us pulses</text>
+   </g>
+   <g id="patch_10">
+    <path d="M 9.36 93.6 
+L 123.84 93.6 
+Q 126 93.6 126 91.44 
+L 126 56.16 
+Q 126 54 123.84 54 
+L 9.36 54 
+Q 7.2 54 7.2 56.16 
+L 7.2 91.44 
+Q 7.2 93.6 9.36 93.6 
+z
+" clip-path="url(#p74015cedb0)" style="fill: #fbede5; stroke-dasharray: 3.2,1.6; stroke-dashoffset: 0; stroke: #333333; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 9.36 230.4 
+L 123.84 230.4 
+Q 126 230.4 126 228.24 
+L 126 128.16 
+Q 126 126 123.84 126 
+L 9.36 126 
+Q 7.2 126 7.2 128.16 
+L 7.2 228.24 
+Q 7.2 230.4 9.36 230.4 
+z
+" clip-path="url(#p74015cedb0)" style="fill: #f5f5f5; stroke: #333333; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 200.16 230.4 
+L 285.84 230.4 
+Q 288 230.4 288 228.24 
+L 288 56.16 
+Q 288 54 285.84 54 
+L 200.16 54 
+Q 198 54 198 56.16 
+L 198 228.24 
+Q 198 230.4 200.16 230.4 
+z
+" clip-path="url(#p74015cedb0)" style="fill: #e5f0f7; stroke: #333333; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 358.56 75.6 
+L 458.64 75.6 
+Q 460.8 75.6 460.8 73.44 
+L 460.8 56.16 
+Q 460.8 54 458.64 54 
+L 358.56 54 
+Q 356.4 54 356.4 56.16 
+L 356.4 73.44 
+Q 356.4 75.6 358.56 75.6 
+z
+" clip-path="url(#p74015cedb0)" style="fill: #fdf4e2; stroke: #333333; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 358.56 105.12 
+L 458.64 105.12 
+Q 460.8 105.12 460.8 102.96 
+L 460.8 85.68 
+Q 460.8 83.52 458.64 83.52 
+L 358.56 83.52 
+Q 356.4 83.52 356.4 85.68 
+L 356.4 102.96 
+Q 356.4 105.12 358.56 105.12 
+z
+" clip-path="url(#p74015cedb0)" style="fill: #fdf4e2; stroke: #333333; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 358.56 134.64 
+L 458.64 134.64 
+Q 460.8 134.64 460.8 132.48 
+L 460.8 115.2 
+Q 460.8 113.04 458.64 113.04 
+L 358.56 113.04 
+Q 356.4 113.04 356.4 115.2 
+L 356.4 132.48 
+Q 356.4 134.64 358.56 134.64 
+z
+" clip-path="url(#p74015cedb0)" style="fill: #fdf4e2; stroke: #333333; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 358.56 164.16 
+L 458.64 164.16 
+Q 460.8 164.16 460.8 162 
+L 460.8 144.72 
+Q 460.8 142.56 458.64 142.56 
+L 358.56 142.56 
+Q 356.4 142.56 356.4 144.72 
+L 356.4 162 
+Q 356.4 164.16 358.56 164.16 
+z
+" clip-path="url(#p74015cedb0)" style="fill: #fdf4e2; stroke: #333333; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 358.56 193.68 
+L 458.64 193.68 
+Q 460.8 193.68 460.8 191.52 
+L 460.8 174.24 
+Q 460.8 172.08 458.64 172.08 
+L 358.56 172.08 
+Q 356.4 172.08 356.4 174.24 
+L 356.4 191.52 
+Q 356.4 193.68 358.56 193.68 
+z
+" clip-path="url(#p74015cedb0)" style="fill: #fdf4e2; stroke: #333333; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_18">
+    <path d="M 358.56 223.2 
+L 458.64 223.2 
+Q 460.8 223.2 460.8 221.04 
+L 460.8 203.76 
+Q 460.8 201.6 458.64 201.6 
+L 358.56 201.6 
+Q 356.4 201.6 356.4 203.76 
+L 356.4 221.04 
+Q 356.4 223.2 358.56 223.2 
+z
+" clip-path="url(#p74015cedb0)" style="fill: #fdf4e2; stroke: #333333; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_3">
+    <text style="font: 700 8px 'Times New Roman', Times, serif; text-anchor: start" x="7.92" y="269.633125" transform="rotate(-0 7.92 269.633125)">Ch</text>
+   </g>
+   <g id="text_4">
+    <text style="font: 700 8px 'Times New Roman', Times, serif; text-anchor: start" x="40.78656" y="269.633125" transform="rotate(-0 40.78656 269.633125)">Joint</text>
+   </g>
+   <g id="text_5">
+    <text style="font: 700 8px 'Times New Roman', Times, serif; text-anchor: start" x="179.55648" y="269.633125" transform="rotate(-0 179.55648 269.633125)">Servo</text>
+   </g>
+   <g id="text_6">
+    <text style="font: 700 8px 'Times New Roman', Times, serif; text-anchor: start" x="245.2896" y="269.633125" transform="rotate(-0 245.2896 269.633125)">Source</text>
+   </g>
+   <g id="text_7">
+    <text style="font: 8px 'Times New Roman', Times, serif; text-anchor: start" x="7.92" y="281.281875" transform="rotate(-0 7.92 281.281875)">0</text>
+   </g>
+   <g id="text_8">
+    <text style="font: 8px 'Times New Roman', Times, serif; text-anchor: start" x="40.78656" y="281.281875" transform="rotate(-0 40.78656 281.281875)">base</text>
+   </g>
+   <g id="text_9">
+    <text style="font: 8px 'Times New Roman', Times, serif; text-anchor: start" x="179.55648" y="281.281875" transform="rotate(-0 179.55648 281.281875)">MG996R</text>
+   </g>
+   <g id="text_10">
+    <text style="font: 8px 'Times New Roman', Times, serif; text-anchor: start" x="245.2896" y="281.281875" transform="rotate(-0 245.2896 281.281875)">robot.toml [arm] channel</text>
+   </g>
+   <g id="text_11">
+    <text style="font: 8px 'Times New Roman', Times, serif; text-anchor: start" x="7.92" y="293.161875" transform="rotate(-0 7.92 293.161875)">1</text>
+   </g>
+   <g id="text_12">
+    <text style="font: 8px 'Times New Roman', Times, serif; text-anchor: start" x="40.78656" y="293.161875" transform="rotate(-0 40.78656 293.161875)">shoulder</text>
+   </g>
+   <g id="text_13">
+    <text style="font: 8px 'Times New Roman', Times, serif; text-anchor: start" x="179.55648" y="293.161875" transform="rotate(-0 179.55648 293.161875)">MG996R</text>
+   </g>
+   <g id="text_14">
+    <text style="font: 8px 'Times New Roman', Times, serif; text-anchor: start" x="245.2896" y="293.161875" transform="rotate(-0 245.2896 293.161875)">robot.toml [arm] channel</text>
+   </g>
+   <g id="text_15">
+    <text style="font: 8px 'Times New Roman', Times, serif; text-anchor: start" x="7.92" y="305.041875" transform="rotate(-0 7.92 305.041875)">2</text>
+   </g>
+   <g id="text_16">
+    <text style="font: 8px 'Times New Roman', Times, serif; text-anchor: start" x="40.78656" y="305.041875" transform="rotate(-0 40.78656 305.041875)">elbow</text>
+   </g>
+   <g id="text_17">
+    <text style="font: 8px 'Times New Roman', Times, serif; text-anchor: start" x="179.55648" y="305.041875" transform="rotate(-0 179.55648 305.041875)">MG996R</text>
+   </g>
+   <g id="text_18">
+    <text style="font: 8px 'Times New Roman', Times, serif; text-anchor: start" x="245.2896" y="305.041875" transform="rotate(-0 245.2896 305.041875)">robot.toml [arm] channel</text>
+   </g>
+   <g id="text_19">
+    <text style="font: 8px 'Times New Roman', Times, serif; text-anchor: start" x="7.92" y="316.921875" transform="rotate(-0 7.92 316.921875)">3</text>
+   </g>
+   <g id="text_20">
+    <text style="font: 8px 'Times New Roman', Times, serif; text-anchor: start" x="40.78656" y="316.921875" transform="rotate(-0 40.78656 316.921875)">wrist roll</text>
+   </g>
+   <g id="text_21">
+    <text style="font: 8px 'Times New Roman', Times, serif; text-anchor: start" x="179.55648" y="316.921875" transform="rotate(-0 179.55648 316.921875)">MG996R</text>
+   </g>
+   <g id="text_22">
+    <text style="font: 8px 'Times New Roman', Times, serif; text-anchor: start" x="245.2896" y="316.921875" transform="rotate(-0 245.2896 316.921875)">robot.toml [arm] channel</text>
+   </g>
+   <g id="text_23">
+    <text style="font: 8px 'Times New Roman', Times, serif; text-anchor: start" x="7.92" y="328.801875" transform="rotate(-0 7.92 328.801875)">4</text>
+   </g>
+   <g id="text_24">
+    <text style="font: 8px 'Times New Roman', Times, serif; text-anchor: start" x="40.78656" y="328.801875" transform="rotate(-0 40.78656 328.801875)">wrist pitch</text>
+   </g>
+   <g id="text_25">
+    <text style="font: 8px 'Times New Roman', Times, serif; text-anchor: start" x="179.55648" y="328.801875" transform="rotate(-0 179.55648 328.801875)">MG996R</text>
+   </g>
+   <g id="text_26">
+    <text style="font: 8px 'Times New Roman', Times, serif; text-anchor: start" x="245.2896" y="328.801875" transform="rotate(-0 245.2896 328.801875)">robot.toml [arm] channel</text>
+   </g>
+   <g id="text_27">
+    <text style="font: 8px 'Times New Roman', Times, serif; text-anchor: start" x="7.92" y="340.681875" transform="rotate(-0 7.92 340.681875)">5</text>
+   </g>
+   <g id="text_28">
+    <text style="font: 8px 'Times New Roman', Times, serif; text-anchor: start" x="40.78656" y="340.674375" transform="rotate(-0 40.78656 340.674375)">gripper</text>
+   </g>
+   <g id="text_29">
+    <text style="font: 8px 'Times New Roman', Times, serif; text-anchor: start" x="179.55648" y="340.681875" transform="rotate(-0 179.55648 340.681875)">MG996R</text>
+   </g>
+   <g id="text_30">
+    <text style="font: 8px 'Times New Roman', Times, serif; text-anchor: start" x="245.2896" y="340.681875" transform="rotate(-0 245.2896 340.681875)">robot.toml [arm] channel</text>
+   </g>
+   <g id="text_31">
+    <text style="font: 8px 'Times New Roman', Times, serif; text-anchor: start" x="7.92" y="352.561875" transform="rotate(-0 7.92 352.561875)">all</text>
+   </g>
+   <g id="text_32">
+    <text style="font: 8px 'Times New Roman', Times, serif; text-anchor: start" x="40.78656" y="352.561875" transform="rotate(-0 40.78656 352.561875)">PWM 50 Hz, 400-2700 us</text>
+   </g>
+   <g id="text_33">
+    <text style="font: 8px 'Times New Roman', Times, serif; text-anchor: start" x="245.2896" y="352.554375" transform="rotate(-0 245.2896 352.554375)">mod.rs SERVO_PRESCALE, SERVO_MIN_US, SERVO_MAX_US</text>
+   </g>
+   <g id="text_34">
+    <text style="font: 8px 'Times New Roman', Times, serif; text-anchor: start" x="7.92" y="364.441875" transform="rotate(-0 7.92 364.441875)">/OE</text>
+   </g>
+   <g id="text_35">
+    <text style="font: 8px 'Times New Roman', Times, serif; text-anchor: start" x="40.78656" y="364.441875" transform="rotate(-0 40.78656 364.441875)">GPIO40: PCA9685 /OE (low = servos</text>
+   </g>
+   <g id="text_36">
+    <text style="font: 8px 'Times New Roman', Times, serif; text-anchor: start" x="40.78656" y="373.441875" transform="rotate(-0 40.78656 373.441875)">on)</text>
+   </g>
+   <g id="text_37">
+    <text style="font: 8px 'Times New Roman', Times, serif; text-anchor: start" x="245.2896" y="364.434375" transform="rotate(-0 245.2896 364.434375)">pins.rs servo_oe_pin! (wire not confirmed on the</text>
+   </g>
+   <g id="text_38">
+    <text style="font: 8px 'Times New Roman', Times, serif; text-anchor: start" x="245.2896" y="373.434375" transform="rotate(-0 245.2896 373.434375)">breadboard, pins.rs servo_oe_pin! comment)</text>
+   </g>
+   <g id="text_39">
+    <text style="fill: #555555; font: 8px 'Times New Roman', Times, serif; text-anchor: start" x="5.76" y="405.114375" transform="rotate(-0 5.76 405.114375)">Solid line: confirmed on the robot. Dashed: rc5 design value, not contradicted. Data: electrical/tools/wiring_data.py</text>
+   </g>
+   <g id="text_40">
+    <text style="font: 700 9px 'Times New Roman', Times, serif; text-anchor: middle" x="66.6" y="70.484766" transform="rotate(-0 66.6 70.484766)">Step-down (servo)</text>
+   </g>
+   <g id="text_41">
+    <text style="fill: #555555; font: 8px 'Times New Roman', Times, serif; text-anchor: middle" x="66.6" y="81.834375" transform="rotate(-0 66.6 81.834375)">set voltage: not recorded</text>
+   </g>
+   <g id="text_42">
+    <text style="font: 700 9px 'Times New Roman', Times, serif; text-anchor: middle" x="66.6" y="174.817266" transform="rotate(-0 66.6 174.817266)">ESP32-S3</text>
+   </g>
+   <g id="text_43">
+    <text style="fill: #555555; font: 8px 'Times New Roman', Times, serif; text-anchor: middle" x="66.6" y="186.241875" transform="rotate(-0 66.6 186.241875)">Freenove board</text>
+   </g>
+   <g id="text_44">
+    <text style="font: 700 9px 'Times New Roman', Times, serif; text-anchor: middle" x="243" y="131.617266" transform="rotate(-0 243 131.617266)">PCA9685</text>
+   </g>
+   <g id="text_45">
+    <text style="fill: #555555; font: 8px 'Times New Roman', Times, serif; text-anchor: middle" x="243" y="144.481875" transform="rotate(-0 243 144.481875)">bus 0, 0x40</text>
+   </g>
+   <g id="text_46">
+    <text style="fill: #555555; font: 8px 'Times New Roman', Times, serif; text-anchor: middle" x="243" y="155.281875" transform="rotate(-0 243 155.281875)">50 Hz</text>
+   </g>
+   <g id="text_47">
+    <text style="fill: #555555; font: 8px 'Times New Roman', Times, serif; text-anchor: middle" x="243" y="166.081875" transform="rotate(-0 243 166.081875)">400-2700 us</text>
+   </g>
+   <g id="text_48">
+    <text style="font: 700 9px 'Times New Roman', Times, serif; text-anchor: middle" x="408.6" y="66.825703" transform="rotate(-0 408.6 66.825703)">base (MG996R)</text>
+   </g>
+   <g id="text_49">
+    <text style="font: 700 9px 'Times New Roman', Times, serif; text-anchor: middle" x="408.6" y="96.345703" transform="rotate(-0 408.6 96.345703)">shoulder (MG996R)</text>
+   </g>
+   <g id="text_50">
+    <text style="font: 700 9px 'Times New Roman', Times, serif; text-anchor: middle" x="408.6" y="125.865703" transform="rotate(-0 408.6 125.865703)">elbow (MG996R)</text>
+   </g>
+   <g id="text_51">
+    <text style="font: 700 9px 'Times New Roman', Times, serif; text-anchor: middle" x="408.6" y="155.385703" transform="rotate(-0 408.6 155.385703)">wrist roll (MG996R)</text>
+   </g>
+   <g id="text_52">
+    <text style="font: 700 9px 'Times New Roman', Times, serif; text-anchor: middle" x="408.6" y="184.967578" transform="rotate(-0 408.6 184.967578)">wrist pitch (MG996R)</text>
+   </g>
+   <g id="text_53">
+    <text style="font: 700 9px 'Times New Roman', Times, serif; text-anchor: middle" x="408.6" y="214.479141" transform="rotate(-0 408.6 214.479141)">gripper (MG996R)</text>
+   </g>
+   <g id="text_54">
+    <text style="fill: #d55e00; font: 7px 'Times New Roman', Times, serif; text-anchor: middle" x="162" y="67.921641" transform="rotate(-0 162 67.921641)">V+ terminal</text>
+   </g>
+   <g id="text_55">
+    <text style="fill: #0072b2; font: 7px 'Times New Roman', Times, serif; text-anchor: middle" x="162" y="144.241641" transform="rotate(-0 162 144.241641)">I2C bus 0 via hub</text>
+   </g>
+   <g id="text_56">
+    <text style="fill: #0072b2; font: 7px 'Times New Roman', Times, serif; text-anchor: middle" x="162" y="161.521641" transform="rotate(-0 162 161.521641)">SDA 46 / SCL 8</text>
+   </g>
+   <g id="text_57">
+    <text style="fill: #e69f00; font: 7px 'Times New Roman', Times, serif; text-anchor: middle" x="162" y="198.241641" transform="rotate(-0 162 198.241641)">GPIO40 → /OE</text>
+   </g>
+   <g id="text_58">
+    <text style="fill: #e69f00; font: 7px 'Times New Roman', Times, serif; text-anchor: middle" x="162" y="215.521641" transform="rotate(-0 162 215.521641)">wire not confirmed</text>
+   </g>
+   <g id="text_59">
+    <g id="patch_19">
+     <path d="M 314.786328 68.538984 
+L 326.013672 68.538984 
+L 326.013672 61.061016 
+L 314.786328 61.061016 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="fill: #e69f00; font: 7px 'Times New Roman', Times, serif; text-anchor: middle" x="320.4" y="66.481641" transform="rotate(-0 320.4 66.481641)">ch0</text>
+   </g>
+   <g id="text_60">
+    <g id="patch_20">
+     <path d="M 314.786328 98.058984 
+L 326.013672 98.058984 
+L 326.013672 90.581016 
+L 314.786328 90.581016 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="fill: #e69f00; font: 7px 'Times New Roman', Times, serif; text-anchor: middle" x="320.4" y="96.001641" transform="rotate(-0 320.4 96.001641)">ch1</text>
+   </g>
+   <g id="text_61">
+    <g id="patch_21">
+     <path d="M 314.786328 127.578984 
+L 326.013672 127.578984 
+L 326.013672 120.101016 
+L 314.786328 120.101016 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="fill: #e69f00; font: 7px 'Times New Roman', Times, serif; text-anchor: middle" x="320.4" y="125.521641" transform="rotate(-0 320.4 125.521641)">ch2</text>
+   </g>
+   <g id="text_62">
+    <g id="patch_22">
+     <path d="M 314.786328 157.098984 
+L 326.013672 157.098984 
+L 326.013672 149.621016 
+L 314.786328 149.621016 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="fill: #e69f00; font: 7px 'Times New Roman', Times, serif; text-anchor: middle" x="320.4" y="155.041641" transform="rotate(-0 320.4 155.041641)">ch3</text>
+   </g>
+   <g id="text_63">
+    <g id="patch_23">
+     <path d="M 314.786328 186.618984 
+L 326.013672 186.618984 
+L 326.013672 179.141016 
+L 314.786328 179.141016 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="fill: #e69f00; font: 7px 'Times New Roman', Times, serif; text-anchor: middle" x="320.4" y="184.561641" transform="rotate(-0 320.4 184.561641)">ch4</text>
+   </g>
+   <g id="text_64">
+    <g id="patch_24">
+     <path d="M 314.786328 216.138984 
+L 326.013672 216.138984 
+L 326.013672 208.661016 
+L 314.786328 208.661016 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="fill: #e69f00; font: 7px 'Times New Roman', Times, serif; text-anchor: middle" x="320.4" y="214.081641" transform="rotate(-0 320.4 214.081641)">ch5</text>
+   </g>
+   <g id="legend_1">
+    <g id="line2d_21">
+     <path d="M 5.76 247.47375 
+L 12.96 247.47375 
+L 20.16 247.47375 
+" style="fill: none; stroke: #d55e00; stroke-width: 1.4; stroke-linecap: square"/>
+    </g>
+    <g id="text_65">
+     <text style="font: 8px 'Times New Roman', Times, serif; text-anchor: start" x="23.36" y="250.27375" transform="rotate(-0 23.36 250.27375)">servo power</text>
+    </g>
+    <g id="line2d_22">
+     <path d="M 70.68125 247.47375 
+L 77.88125 247.47375 
+L 85.08125 247.47375 
+" style="fill: none; stroke: #0072b2; stroke-width: 1.4; stroke-linecap: square"/>
+    </g>
+    <g id="text_66">
+     <text style="font: 8px 'Times New Roman', Times, serif; text-anchor: start" x="88.28125" y="250.27375" transform="rotate(-0 88.28125 250.27375)">I2C</text>
+    </g>
+    <g id="line2d_23">
+     <path d="M 108.28125 247.47375 
+L 115.48125 247.47375 
+L 122.68125 247.47375 
+" style="fill: none; stroke: #e69f00; stroke-width: 1.4; stroke-linecap: square"/>
+    </g>
+    <g id="text_67">
+     <text style="font: 8px 'Times New Roman', Times, serif; text-anchor: start" x="125.88125" y="250.27375" transform="rotate(-0 125.88125 250.27375)">servo PWM / enable</text>
+    </g>
+    <g id="line2d_24">
+     <path d="M 199.4225 247.47375 
+L 206.6225 247.47375 
+L 213.8225 247.47375 
+" style="fill: none; stroke: #333333; stroke-linecap: square"/>
+    </g>
+    <g id="text_68">
+     <text style="font: 8px 'Times New Roman', Times, serif; text-anchor: start" x="217.0225" y="250.27375" transform="rotate(-0 217.0225 250.27375)">as-built</text>
+    </g>
+    <g id="line2d_25">
+     <path d="M 249.01875 247.47375 
+L 256.21875 247.47375 
+L 263.41875 247.47375 
+" style="fill: none; stroke-dasharray: 4,2; stroke-dashoffset: 0; stroke: #333333"/>
+    </g>
+    <g id="text_69">
+     <text style="font: 8px 'Times New Roman', Times, serif; text-anchor: start" x="266.61875" y="250.27375" transform="rotate(-0 266.61875 250.27375)">rc5 design</text>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p74015cedb0">
+   <rect x="0" y="0" width="468" height="410.4"/>
+  </clipPath>
+ </defs>
+</svg>

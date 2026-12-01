@@ -1,0 +1,34 @@
+# g5-panel: web control panel (drive/test motors, sensors, servos, probe) on port 8090.
+# Talks to robotd over /run/robotd/api.sock. Open http://g5-robot:8090 over Tailscale.
+# Enabled at boot by g5-install (stdlib Python, ~0 % CPU when no browser is open).
+# Clients allowed by default: loopback + Tailscale. For the local network use the TA card kit's panel-lan
+# flag (bootfs/g5/ta/panel-lan: private address ranges only). Do not set G5_PANEL_ALLOW=any: with a
+# 0.0.0.0 bind it also allows public addresses.
+# Logs: journalctl -fu g5-panel
+[Unit]
+Description=G5 web control panel (port 8090)
+After=robotd.service tailscaled.service
+Wants=robotd.service
+
+[Service]
+Type=simple
+User=robot
+Group=robot
+Environment=PYTHONUNBUFFERED=1
+Environment=G5_API_SOCK=/run/robotd/api.sock
+Environment=G5_PANEL_PORT=8090
+# Turn off Pi: the panel writes this file, g5-poweroff.path (root) powers off. Mode 0700: only robot.
+RuntimeDirectory=g5-panel
+RuntimeDirectoryMode=0700
+Environment=G5_POWEROFF_FILE=/run/g5-panel/poweroff
+ExecStart=/usr/bin/python3 /opt/g5/panel/g5panel.py
+Restart=always
+RestartSec=2
+Nice=5
+MemoryMax=80M
+NoNewPrivileges=yes
+ProtectSystem=full
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

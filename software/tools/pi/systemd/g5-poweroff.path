@@ -1,0 +1,15 @@
+# g5-poweroff.path: lets the web panel's "Turn off Pi" button shut the Pi down.
+# g5-panel runs as robot with NoNewPrivileges=yes (no sudo), and Trixie Lite has no polkit by default.
+# So the panel writes /run/g5-panel/poweroff (its own RuntimeDirectory: mode 0700, owned by robot) and
+# this root-side watcher starts g5-poweroff.service. /run is tmpfs and the directory is removed when
+# g5-panel stops, so a request never survives a reboot or a panel restart.
+# Installed + enabled by g5-install. Logs: journalctl -u g5-poweroff
+[Unit]
+Description=G5 panel Turn off Pi request watcher
+
+[Path]
+PathExists=/run/g5-panel/poweroff
+Unit=g5-poweroff.service
+
+[Install]
+WantedBy=multi-user.target

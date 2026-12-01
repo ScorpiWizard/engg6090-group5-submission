@@ -1,0 +1,10 @@
+# g5-poweroff: shut the Pi down (started only by g5-poweroff.path, i.e. the panel's "Turn off Pi").
+# The panel has already sent robotd stop + run stop. robotd sends the ESP32 Stop on its own exit.
+# Never enabled: no [Install] section.
+[Unit]
+Description=G5 power off the Pi (panel request)
+
+[Service]
+Type=oneshot
+ExecStartPre=-/usr/bin/cat /run/g5-panel/poweroff
+ExecStart=/usr/bin/systemctl --no-block poweroff

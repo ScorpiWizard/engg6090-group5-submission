@@ -1,0 +1,204 @@
+#!/usr/bin/env bash
+# g5-power-cuts: free power cuts for the g5-robot Pi 3B+ (2026-11-23: HDMI off; Ethernet off
+# only when no cable at boot; NO CPU cap; Bluetooth is already off via provision.sh).
+# Run ON THE PI as root. From the Mac: pi/bringup/power-cuts.sh apply|revert|status [--dry-run]
+#   apply    HDMI off (config.txt) + install/enable g5-eth-off.service. Idempotent.
+#   revert   undo both (HDMI line back to what it was, unit + helper removed, eth0 managed again)
+#   status   one line per cut: applied / not applied / pending reboot, eth0 state, get_throttled
+#   --root DIR  work on a fake root tree (tests): no systemctl/ip/nmcli, prints "would run"
+#   --dry-run   print the diff of what would change, change nothing
+# Never reboots. Says "reboot needed" when a boot file changed.
+#
+# HDMI method: the "nohdmi" parameter of the vc4-kms-v3d overlay. It disables the HDMI node in the
+# device tree, so the KMS driver never brings HDMI up. Documented in the official overlay README:
+#   https://raw.githubusercontent.com/raspberrypi/linux/rpi-6.12.y/arch/arm/boot/dts/overlays/README
+#   ("Name: vc4-kms-v3d ... nohdmi  Disable HDMI output"); also reported working on the forum:
+#   https://forums.raspberrypi.com/viewtopic.php?p=2322806
+# Chosen over video=HDMI-A-1:d in cmdline.txt (also valid) because it leaves cmdline.txt (the root=
+# line) untouched, so a slip cannot stop the Pi booting. Camera safe: the IMX708 uses
+# unicam + the ISP (libcamera), not HDMI or the DRM outputs. tvservice does not work under KMS.
+# Only an existing, uncommented dtoverlay=vc4-kms-v3d[,params] line is edited; none -> skipped.
+# Revert removes ",nohdmi" from that line, which gives back the original line byte for byte.
+set -euo pipefail
+
+usage() { echo "usage: g5-power-cuts apply|revert|status [--dry-run] [--root DIR]"; }
+CMD="" ROOT="" DRY=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    apply|revert|status) CMD="$1" ;;
+    --root) [ $# -ge 2 ] || { usage >&2; exit 2; }; ROOT="${2%/}"; shift ;;
+    --dry-run) DRY=1 ;;
+    -h|--help) usage; exit 0 ;;
+    *) usage >&2; exit 2 ;;
+  esac
+  shift
+done
+[ -n "$CMD" ] || { usage >&2; exit 2; }
+if [ -n "$ROOT" ]; then [ -d "$ROOT" ] || { echo "no such root: $ROOT" >&2; exit 2; }
+elif [ "$CMD" != status ] && [ "$DRY" = 0 ] && [ "$(id -u)" != 0 ]; then
+  echo "run as root: sudo $0 $CMD" >&2; exit 1
+fi
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+FILES="${G5_POWER_CUTS_FILES:-$HERE/../files/power-cuts}"
+CFG="$ROOT/boot/firmware/config.txt"
+BAK=".bak-g5-power-cuts"
+UNIT_NAME=g5-eth-off.service
+UNIT="$ROOT/etc/systemd/system/$UNIT_NAME"
+WANTS="$ROOT/etc/systemd/system/multi-user.target.wants/$UNIT_NAME"
+HELPER="$ROOT/usr/local/sbin/g5-eth-off"
+MARK="$ROOT/run/g5-power-cuts.pending"   # /run is emptied at boot: a line here = pending reboot
+IF=eth0
+REBOOT=0
+
+live() { [ -z "$ROOT" ]; }
+# System commands: run for real only on the live system and not in a dry run.
+sys() { if live && [ "$DRY" = 0 ]; then "$@"; else echo "would run: $*"; fi; }
+note_pending() {
+  [ "$DRY" = 1 ] && return 0
+  mkdir -p "$(dirname "$MARK")"
+  grep -qx "$1" "$MARK" 2>/dev/null || echo "$1" >>"$MARK"
+}
+pending() { grep -qx "$1" "$MARK" 2>/dev/null; }
+
+# ---- HDMI (config.txt) ----
+VC4_RE='^dtoverlay=vc4-kms-v3d(,|$)'
+# Print config.txt with nohdmi added (mode add) or removed (mode del) on the vc4-kms-v3d line(s).
+# Keeps every other byte, including a missing final newline.
+hdmi_edit() {
+  local mode="$1" nonl=0
+  [ -s "$CFG" ] && [ -n "$(tail -c1 "$CFG")" ] && nonl=1
+  awk -v mode="$mode" -v nonl="$nonl" '
+    {
+      line = $0
+      if (line ~ /^dtoverlay=vc4-kms-v3d(,|$)/) {
+        n = split(line, p, ",")
+        has = 0; out = p[1]
+        for (k = 2; k <= n; k++) { if (p[k] == "nohdmi") has = 1; else out = out "," p[k] }
+        if (mode == "add" && !has) line = line ",nohdmi"
+        if (mode == "del" && has) line = out
+      }
+      if (NR > 1) printf "\n"
+      printf "%s", line
+    }
+    END { if (NR > 0 && !nonl) printf "\n" }' "$CFG"
+}
+hdmi_has_line() { grep -Eq "$VC4_RE" "$CFG" 2>/dev/null; }
+hdmi_is_off() { grep -E "$VC4_RE" "$CFG" 2>/dev/null | tr ',' '\n' | grep -qx nohdmi; }
+
+hdmi_set() {  # $1 = add|del
+  local mode="$1" tmp
+  [ -f "$CFG" ] || { echo "hdmi-off: skipped ($CFG missing)"; return 0; }
+  if ! hdmi_has_line; then echo "hdmi-off: skipped (no dtoverlay=vc4-kms-v3d line in config.txt)"; return 0; fi
+  tmp="$(mktemp)"
+  hdmi_edit "$mode" >"$tmp"
+  if cmp -s "$tmp" "$CFG"; then
+    rm -f "$tmp"
+    if [ "$mode" = add ]; then echo "hdmi-off: already applied"; else echo "hdmi-off: already reverted"; fi
+    return 0
+  fi
+  if [ "$DRY" = 1 ]; then
+    diff -u --label "$CFG" --label "$CFG (new)" "$CFG" "$tmp" || true
+  else
+    [ -e "$CFG$BAK" ] || cp -p "$CFG" "$CFG$BAK"
+    cat "$tmp" >"$CFG"   # rewrite in place (FAT partition: keep the same file)
+    sync
+    note_pending "hdmi"
+    echo "hdmi-off: $([ "$mode" = add ] && echo applied || echo reverted) in $CFG"
+  fi
+  rm -f "$tmp"
+  REBOOT=1
+}
+
+# ---- Ethernet (unit + helper) ----
+eth_installed() { [ -f "$UNIT" ] && [ -x "$HELPER" ] && { [ -e "$WANTS" ] || [ -L "$WANTS" ]; }; }
+install_file() {  # src dst mode
+  local src="$1" dst="$2" mode="$3"
+  if [ -f "$dst" ] && cmp -s "$src" "$dst"; then return 1; fi
+  if [ "$DRY" = 1 ]; then
+    if [ -f "$dst" ]; then diff -u "$dst" "$src" || true; else echo "would install $dst (mode $mode):"; sed 's/^/+/' "$src"; fi
+  else
+    mkdir -p "$(dirname "$dst")"
+    install -m "$mode" "$src" "$dst"
+  fi
+  return 0
+}
+eth_apply() {
+  local changed=0
+  if [ ! -f "$FILES/g5-eth-off" ] || [ ! -f "$FILES/$UNIT_NAME" ]; then
+    echo "missing $FILES/{g5-eth-off,$UNIT_NAME}" >&2; exit 1
+  fi
+  install_file "$FILES/g5-eth-off" "$HELPER" 755 && changed=1
+  install_file "$FILES/$UNIT_NAME" "$UNIT" 644 && changed=1
+  if [ "$changed" = 1 ]; then sys systemctl daemon-reload; fi
+  if [ ! -e "$WANTS" ] && [ ! -L "$WANTS" ]; then
+    changed=1
+    if live; then sys systemctl enable "$UNIT_NAME"
+    elif [ "$DRY" = 1 ]; then echo "would link $WANTS"
+    else mkdir -p "$(dirname "$WANTS")"; ln -s "/etc/systemd/system/$UNIT_NAME" "$WANTS"; fi
+  fi
+  if [ "$changed" = 0 ]; then echo "eth-off: already applied"
+  elif [ "$DRY" = 0 ]; then
+    note_pending "eth"
+    echo "eth-off: applied; acts at next boot (now: sudo systemctl start $UNIT_NAME)"
+  fi
+}
+eth_revert() {
+  local any=0
+  if [ -e "$WANTS" ] || [ -L "$WANTS" ]; then
+    any=1
+    if live; then sys systemctl disable "$UNIT_NAME"
+    elif [ "$DRY" = 1 ]; then echo "would remove $WANTS"
+    else rm -f "$WANTS"; fi
+  fi
+  for f in "$UNIT" "$HELPER"; do
+    [ -e "$f" ] || continue
+    any=1
+    if [ "$DRY" = 1 ]; then echo "would remove $f"; else rm -f "$f"; fi
+  done
+  if [ "$any" = 1 ]; then sys systemctl daemon-reload; fi
+  # Hand eth0 back to NetworkManager now if this boot turned it off (no reboot needed).
+  if live && command -v nmcli >/dev/null 2>&1 \
+     && nmcli -g GENERAL.STATE device show "$IF" 2>/dev/null | grep -q unmanaged; then
+    any=1
+    sys nmcli device set "$IF" managed yes
+  fi
+  if [ "$any" = 0 ]; then echo "eth-off: already reverted"
+  elif [ "$DRY" = 0 ]; then
+    [ -f "$MARK" ] && { grep -vx eth "$MARK" >"$MARK.tmp" || true; mv "$MARK.tmp" "$MARK"; }
+    echo "eth-off: reverted"
+  fi
+}
+
+# ---- status ----
+status() {
+  local s nm="" st c
+  if ! hdmi_has_line; then s="n/a (no dtoverlay=vc4-kms-v3d line)"
+  elif hdmi_is_off; then s="applied"; else s="not applied"; fi
+  pending hdmi && s="$s (pending reboot)"
+  echo "hdmi-off: $s"
+  if eth_installed; then s="applied"; else s="not applied"; fi
+  pending eth && s="$s (pending reboot)"
+  echo "eth-off: $s"
+  st="$(cat "$ROOT/sys/class/net/$IF/operstate" 2>/dev/null || echo absent)"
+  c="$(cat "$ROOT/sys/class/net/$IF/carrier" 2>/dev/null || echo "?")"
+  if live && command -v nmcli >/dev/null 2>&1; then
+    nm=" nm=$(nmcli -g GENERAL.STATE device show "$IF" 2>/dev/null || echo "?")"
+  fi
+  echo "eth0: state=$st carrier=$c$nm"
+  if live && command -v vcgencmd >/dev/null 2>&1; then
+    echo "throttled: $(vcgencmd get_throttled 2>&1 | sed 's/^throttled=//')"
+  else
+    echo "throttled: n/a"
+  fi
+}
+
+case "$CMD" in
+  status) status ;;
+  apply)  hdmi_set add; eth_apply ;;
+  revert) hdmi_set del; eth_revert ;;
+esac
+if [ "$CMD" != status ] && [ "$REBOOT" = 1 ]; then
+  if [ "$DRY" = 1 ]; then echo "(dry run: nothing changed; a real run would need a reboot)"
+  else echo "reboot needed (config.txt changed): sudo reboot"; fi
+fi

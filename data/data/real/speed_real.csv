@@ -1,0 +1,7 @@
+# mean_moving = mean |(L+R)/2| over telemetry with |v|>5 mm/s; mean_followwall_leg = mean dist_mm/ms over Done follow_wall legs
+run,mode,max_wheel_mm_s,max_mean_LR_mm_s,mean_moving_mm_s,mean_followwall_leg_mm_s,cmd_followwall_speeds,tel_n
+230142,auto,497,418.0,163.5,237.0,70 120 300 350,3378
+232800,auto,519,410.0,156.9,235.4,70 120 300 350,3632
+000350,auto,526,418.0,154.0,238.9,70 120 300 350,3576
+001132,auto,562,417.5,155.3,236.4,70 120 300 350,3428
+225546,assisted,486,417.0,156.8,237.2,70 120 300 350,4327

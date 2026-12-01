@@ -1,0 +1,22 @@
+[package]
+name = "g5-protocol"
+version = "0.1.0"
+edition = "2021"
+description = "Pi <-> ESP32-S3 wire protocol for the ENGG*6090 Group 5 robot (no_std, serde/postcard, COBS + CRC16)"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[features]
+default = []
+# Implements std::error::Error for the error types (Pi side). The crate itself is no_std either way.
+std = []
+
+[dependencies]
+serde = { version = "1.0", default-features = false, features = ["derive"] }
+postcard = { version = "1.1", default-features = false }
+heapless = { version = "0.9", default-features = false, features = ["serde"] }
+cobs = { version = "0.5", default-features = false }
+crc = "3.2"
+
+[dev-dependencies]
+postcard = { version = "1.1", default-features = false, features = ["alloc"] }

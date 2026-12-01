@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+# g5: open the G5 robot control panel from the Mac.
+#   g5              check g5-robot is reachable (Tailscale), open http://g5-robot:8090
+#   g5 --sim        start the local simulator stack (just sim-stack, if the team added it;
+#                   else robotd with no ESP32 + the panel), open http://127.0.0.1:8090. Ctrl-C stops it.
+#   g5 status       panel health + Pi power as JSON (no browser)
+#   g5 ssh [cmd]    shell on the Pi (tools/pi-ssh.sh)
+#   g5 logs [args]  follow robotd + vision logs (tools/pi-logs.sh; e.g. g5 logs -u g5-panel)
+# env: G5_PANEL_HOST (default g5-robot), G5_PANEL_PORT (default 8090), G5_NO_OPEN=1 (print the URL only)
+# Install: just mac-install (symlink into ~/.local/bin). Remove: just mac-uninstall.
+set -euo pipefail
+src="${BASH_SOURCE[0]}"
+while [ -L "$src" ]; do d="$(cd -P "$(dirname "$src")" && pwd)"; src="$(readlink "$src")"; [[ $src == /* ]] || src="$d/$src"; done
+root="$(cd -P "$(dirname "$src")/.." && pwd)"
+host="${G5_PANEL_HOST:-g5-robot}"
+port="${G5_PANEL_PORT:-8090}"
+
+say() { printf '\033[1m%s\033[0m\n' "$*"; }
+open_url() {
+  if [ "${G5_NO_OPEN:-}" = 1 ] || ! command -v open >/dev/null; then echo "panel: $1"; else echo "opening $1"; open "$1"; fi
+}
+health() { curl -fsS -m "${2:-3}" "$1/health" 2>/dev/null; }
+
+robot() {
+  local url="http://$host:$port"
+  if h="$(health "$url")"; then
+    say "g5-robot is up: $h"
+    open_url "$url"
+    return 0
+  fi
+  # Panel not answering: tell the user why in plain words.
+  if ! command -v tailscale >/dev/null && [ ! -x /Applications/Tailscale.app/Contents/MacOS/Tailscale ]; then
+    ts=""
+  else
+    ts="$(command -v tailscale || echo /Applications/Tailscale.app/Contents/MacOS/Tailscale)"
+  fi
+  if [ -n "$ts" ] && ! "$ts" status >/dev/null 2>&1; then
+    say "Tailscale on this Mac is off or logged out. Turn it on, then run g5 again."
+    return 2
+  fi
+  if nc -z -G 3 "$host" 22 >/dev/null 2>&1; then
+    say "The Pi is on (ssh answers) but the panel is not answering on port $port."
+    echo "  Check it: g5 logs -u g5-panel     Restart/install it: just pi-deploy"
+    return 3
+  fi
+  say "g5-robot is not reachable: the Pi is off, still booting, or not on Tailscale."
+  echo "  Power order: battery switch ON, then the power bank into the Pi; wait ~1 min, then run g5 again."
+  echo "  Offline practice: g5 --sim"
+  return 2
+}
+
+sim() {
+  local url="http://127.0.0.1:$port"
+  if health "$url" 1 >/dev/null; then say "something already serves $url (sim running?)"; open_url "$url"; return 0; fi
+  if command -v just >/dev/null && (cd "$root" && just --summary 2>/dev/null | tr ' ' '\n' | grep -qx sim-stack); then
+    say "starting the simulator stack (just sim-stack); Ctrl-C stops it"
+    (cd "$root" && exec just sim-stack) &
+  else
+    say "no 'just sim-stack' yet: starting robotd (no ESP32, link down) + the panel; Ctrl-C stops them"
+    local dir="${TMPDIR:-/tmp}/g5-sim-panel"; mkdir -p "$dir/runs"
+    local sock="$dir/api.sock"
+    export PATH="$HOME/.cargo/bin:$PATH"
+    G5_RUN_DIR="$dir/runs" python3 "$root/pi/panel/g5panel.py" --sock "$sock" --bind 127.0.0.1 --port "$port" >"$dir/panel.log" 2>&1 &
+    local bin="$root/pi/rust/target/debug/robotd"
+    if ! (cd "$root/pi/rust" && nice -n 15 env CARGO_BUILD_JOBS=3 cargo build -q -p robotd); then
+      if [ -x "$bin" ]; then echo "robotd did not build: using the last built $bin"; else bin=""; echo "robotd did not build: the panel will show robotd down"; fi
+    fi
+    [ -n "$bin" ] && G5_RUN_DIR="$dir/runs" "$bin" --port "$dir/no-esp32" --api-sock "$sock" >"$dir/robotd.log" 2>&1 &
+    echo "logs: $dir/robotd.log $dir/panel.log"
+  fi
+  trap 'kill $(jobs -p) 2>/dev/null; wait 2>/dev/null; echo; say "sim stopped"' EXIT INT TERM
+  for _ in $(seq 120); do health "$url" 1 >/dev/null && break; sleep 0.5; done
+  if ! health "$url" 1 >/dev/null; then say "panel did not come up on $url"; return 1; fi
+  open_url "$url"
+  wait
+}
+
+case "${1:-}" in
+  "") robot ;;
+  --sim|sim) sim ;;
+  status)
+    url="http://$host:$port"; [ "${2:-}" = --sim ] && url="http://127.0.0.1:$port"
+    health "$url" || { echo "panel not reachable at $url"; exit 2; }; echo
+    curl -fsS -m 5 "$url/power"; echo ;;
+  ssh) shift; exec "$root/tools/pi-ssh.sh" "$@" ;;
+  logs) shift; exec "$root/tools/pi-logs.sh" "$@" ;;
+  -h|--help|help) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *) echo "unknown: $1 (g5 --help)"; exit 64 ;;
+esac
